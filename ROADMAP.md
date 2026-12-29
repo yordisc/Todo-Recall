@@ -29,10 +29,10 @@ Plan de acción basado en `plan-todo-recall.md` y adaptado a la rama `feat/v1-im
 - [x] Eliminar `console.log`/`console.warn` con datos descifrados, tareas o CSV en `encrypt.js`, `storagewrapper.js`, `csv.js` y `storagetask.js` (además de `password.js`, `cruduser.js`, `validateuser.js`, `alarm.js` y `managertask.js`).
 
 ## Paso 3 · CSV seguro y robusto
-- [ ] Sustituir parser/exportador manual en `js/controller/csv.js` por `papaparse` empaquetado localmente.
-- [ ] Usar `await` en cada `taskManager.addTask(...)`.
-- [ ] Validar tamaño máximo, columnas permitidas y esquema de URL (`http`/`https`).
-- [ ] Neutralizar fórmulas en exportación (`=`, `+`, `-`, `@`) y avisar que el CSV no va cifrado.
+- [x] Sustituir parser/exportador manual en `js/controller/csv.js` por `papaparse` empaquetado localmente (`js/vendor/papaparse.min.js`).
+- [x] Usar `await` en cada `taskManager.addTask(...)`.
+- [x] Validar tamaño máximo, columnas permitidas y esquema de URL (`http`/`https`).
+- [x] Neutralizar fórmulas en exportación (`=`, `+`, `-`, `@`) y avisar que el CSV no va cifrado.
 
 ## Paso 4 · Cifrado y sesión (contraseña maestra)
 - [ ] Eliminar `syncToLocalStorage()` / `syncToChromeStorage()` en `js/model/storage/storagetask.js` y limpiar copias heredadas en `localStorage`.
