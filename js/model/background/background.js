@@ -1,27 +1,29 @@
 // /model/background/background.js
 
 import { checkIfExtensionOrWeb } from '../extension/extOrWeb.js';
+import { userManager } from '../init.js';
 import { setupAlarms, removeOldAlarms, handleAlarm } from './alarm.js';
 
-let browser = typeof chrome !== "undefined" ? chrome : browser;
+const ext = typeof globalThis.chrome !== 'undefined' ? globalThis.chrome : globalThis.browser;
 const { environment, browserName } = checkIfExtensionOrWeb();
 
 console.log(`Background script is running in ${browserName} on ${environment}...`);
 
-browser.runtime.onInstalled.addListener(async () => {
+ext.runtime.onInstalled.addListener(async () => {
     await setupAlarms();
 });
 
-browser.runtime.onStartup.addListener(async () => {
+ext.runtime.onStartup.addListener(async () => {
     console.log('Alarms assigned');
     await setupAlarms();
 });
 
-browser.storage.onChanged.addListener(async (changes, area) => {
+ext.storage.onChanged.addListener(async (changes, area) => {
     if (area === 'local') {
-        console.log('User change detected, reloading tasks...');
-        if (changes.currentUser) {
-            let newUser = await userManager.getCurrentUser();
+        if (changes.users) {
+            console.log('User change detected, reloading alarms...');
+            await userManager.loadUsers();
+            const newUser = await userManager.getCurrentUser();
             if (newUser) {
                 await removeOldAlarms(newUser.id);
                 await setupAlarms();
@@ -35,4 +37,4 @@ browser.storage.onChanged.addListener(async (changes, area) => {
     }
 });
 
-browser.alarms.onAlarm.addListener(handleAlarm);
+ext.alarms.onAlarm.addListener(handleAlarm);

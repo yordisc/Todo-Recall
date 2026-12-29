@@ -6,52 +6,111 @@ import { destroyTask } from './destroytask.js';
 import { createNotification, changeTabColorBeforeNotification } from './notification.js';
 import { executeTaskAction, rescheduleTask, reschedulePomodoroTask } from './managertask.js';
 
-let browser = typeof chrome !== "undefined" ? chrome : browser;
+const ALARM_META_KEY = 'alarmMeta';
 
-async function setAlarm(task) {
+function getBrowser() {
+    return typeof globalThis.chrome !== 'undefined' ? globalThis.chrome : globalThis.browser;
+}
+
+async function getAlarmMeta() {
+    const storage = getBrowser().storage?.local;
+    if (!storage) return {};
+    return new Promise((resolve) => {
+        storage.get([ALARM_META_KEY], (result) => {
+            resolve(result?.[ALARM_META_KEY] && typeof result[ALARM_META_KEY] === 'object'
+                ? result[ALARM_META_KEY]
+                : {});
+        });
+    });
+}
+
+async function saveAlarmMeta(meta) {
+    const storage = getBrowser().storage?.local;
+    if (!storage) return;
+    return new Promise((resolve) => {
+        storage.set({ [ALARM_META_KEY]: meta }, () => resolve());
+    });
+}
+
+function getTimerSignature(task) {
+    return task.pomodoro ? `p:${parseInt(task.timer, 10)}` : String(task.timer);
+}
+
+export async function setAlarm(task, metaOverride = null) {
+    const ext = getBrowser();
     console.log(`Setting alarm for task: ${task.title} at ${task.timer}`);
 
     if (!task.timer) {
-        return console.log(`No timer value provided for task: ${task.title}`);
+        await ext.alarms.clear(task.id);
+        return false;
     }
 
-    let now = new Date();
+    const now = new Date();
+    const nowMs = now.getTime();
+    const existing = await ext.alarms.get(task.id);
+    const meta = metaOverride || await getAlarmMeta();
+    const signature = getTimerSignature(task);
+
     let alarmTime;
 
     if (task.pomodoro) {
-        let minutes = parseInt(task.timer);
+        const minutes = parseInt(task.timer, 10);
         if (isNaN(minutes) || minutes <= 0) {
-            return console.error(`Invalid timer for Pomodoro task: ${task.title}`);
+            console.error(`Invalid timer for Pomodoro task: ${task.title}`);
+            return false;
         }
-        alarmTime = now.getTime() + minutes * 60 * 1000;
+        if (existing && existing.scheduledTime > nowMs && meta[task.id] === signature) {
+            return false;
+        }
+        alarmTime = nowMs + minutes * 60 * 1000;
     } else {
         alarmTime = calculateAlarmTime(task.timer, now);
-    }
-
-    if (isNaN(alarmTime)) {
-        return console.error(`Invalid alarm time for task: ${task.title}`);
+        if (isNaN(alarmTime)) {
+            console.error(`Invalid alarm time for task: ${task.title}`);
+            return false;
+        }
+        if (task.timer.includes('T') && alarmTime <= nowMs) {
+            if (existing) {
+                await ext.alarms.clear(task.id);
+            }
+            delete meta[task.id];
+            if (!metaOverride) await saveAlarmMeta(meta);
+            return false;
+        }
+        if (existing && Math.abs(existing.scheduledTime - alarmTime) < 1000) {
+            meta[task.id] = signature;
+            if (!metaOverride) await saveAlarmMeta(meta);
+            return false;
+        }
     }
 
     console.log(`Final alarm time for task: ${task.title} is ${new Date(alarmTime).toISOString()}`);
-    browser.alarms.create(task.id, { when: alarmTime });
+    await ext.alarms.create(task.id, { when: alarmTime });
+    meta[task.id] = signature;
+    if (!metaOverride) await saveAlarmMeta(meta);
+    return true;
 }
 
-function calculateAlarmTime(timer, now) {
+export function calculateAlarmTime(timer, now = new Date()) {
+    if (typeof timer !== 'string' || !timer.trim()) {
+        return NaN;
+    }
+
     if (timer.includes('T')) {
-        let alarmTime = new Date(timer).getTime();
+        const alarmTime = new Date(timer).getTime();
         if (isNaN(alarmTime)) {
             console.error(`Invalid datetime-local format for timer: ${timer}`);
             return NaN;
         }
         return alarmTime;
     } else {
-        let [hours, minutes] = timer.split(':').map(Number);
-        if (hours < 0 || hours > 23 || minutes < 0 || minutes > 59) {
+        const [hours, minutes] = timer.split(':').map(Number);
+        if (isNaN(hours) || isNaN(minutes) || hours < 0 || hours > 23 || minutes < 0 || minutes > 59) {
             console.error(`Invalid time format for timer: ${timer}`);
             return NaN;
         }
 
-        let targetTime = new Date(now.getFullYear(), now.getMonth(), now.getDate(), hours, minutes, 0, 0);
+        const targetTime = new Date(now.getFullYear(), now.getMonth(), now.getDate(), hours, minutes, 0, 0);
         if (now > targetTime) {
             targetTime.setDate(targetTime.getDate() + 1);
         }
@@ -103,44 +162,57 @@ export async function handleAlarm(alarm) {
 
 export async function setupAlarms() {
     try {
-        let tasks = await taskManager.fetchTasks();
         let currentUser = await userManager.getCurrentUser();
         if (!currentUser) {
+            await userManager.loadUsers();
+            currentUser = await userManager.getCurrentUser();
+        }
+        if (!currentUser) {
             console.log('No active user found');
+            return;
         }
 
+        let tasks = await taskManager.fetchTasks();
         console.log('Current user:', currentUser.id);
 
-        console.log(`Removing old alarms for user: ${currentUser.id}`);
-        await removeOldAlarms(currentUser.id);
-        console.log('Old alarms removed. Setting up new alarms...');
+        await removeOldAlarms(currentUser.id, tasks);
 
-        console.log('Fetched tasks:', tasks);
-
+        const meta = await getAlarmMeta();
         let userTasks = tasks.filter(task => task.iduser === currentUser.id);
-        console.log('User tasks:', userTasks);
 
         for (let task of userTasks.filter(task => !task.archived && !task.trashed)) {
-            console.log(`Setting alarm for task ID: ${task.id} with timer: ${task.timer}`);
-            await setAlarm(new TaskData(task));
+            await setAlarm(new TaskData(task), meta);
         }
+
+        await saveAlarmMeta(meta);
     } catch (error) {
         console.error('Error setting up alarms:', error);
     }
 }
 
-export async function removeOldAlarms(currentUserId) {
+export async function removeOldAlarms(currentUserId, prefetchedTasks = null) {
     try {
-        let alarms = await browser.alarms.getAll();
-        console.log('Current alarms:', alarms);
+        const ext = getBrowser();
+        const alarms = await ext.alarms.getAll();
+        const tasks = prefetchedTasks || await taskManager.fetchTasks();
+        const taskMap = new Map(tasks.map(t => [t.id, t]));
+        const meta = await getAlarmMeta();
+        let metaChanged = false;
 
-        for (let alarm of alarms) {
-            let tasks = await taskManager.fetchTasks();
-            let task = tasks.find(t => t.id === alarm.name);
-            if (task && task.iduser !== currentUserId) {
-                await browser.alarms.clear(alarm.name);
+        for (const alarm of alarms) {
+            const task = taskMap.get(alarm.name);
+            if (!task || task.iduser !== currentUserId || task.archived || task.trashed || !task.timer) {
+                await ext.alarms.clear(alarm.name);
+                if (alarm.name in meta) {
+                    delete meta[alarm.name];
+                    metaChanged = true;
+                }
                 console.log(`Cleared alarm for task ID: ${alarm.name}`);
             }
+        }
+
+        if (metaChanged) {
+            await saveAlarmMeta(meta);
         }
     } catch (error) {
         console.error('Error removing old alarms:', error);

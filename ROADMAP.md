@@ -15,14 +15,14 @@ Plan de acción basado en `plan-todo-recall.md` y adaptado a la rama `feat/v1-im
 - [x] Subir rama `feat/v1-improved` a GitHub.
 
 ## Paso 1 · Correcciones críticas de datos y alarmas
-- [ ] `js/model/background/destroytask.js`: llamar `await taskManager.loadTasks()` antes de `deleteTask(task.id)`.
-- [ ] `js/model/background/background.js`: importar `userManager` y escuchar `changes.users` en lugar de `changes.currentUser`.
-- [ ] `js/model/background/alarm.js`:
-  - [ ] Retornar temprano si no hay `currentUser` en `setupAlarms()`.
-  - [ ] Usar `chrome.alarms.get` para no reiniciar temporizadores/Pomodoro en cada guardado.
-  - [ ] No programar fechas únicas ya vencidas (`alarmTime <= Date.now()`).
-- [ ] `js/model/background/managertask.js`: escapar primero caracteres especiales de RegExp y después convertir `*` en `.*` en `closeTabsByUrlPattern()`.
-- [ ] `js/controller/password.js`: corregir `getTasks('trashed')` → `getTasks('trash')`.
+- [x] `js/model/background/destroytask.js`: llamar `await taskManager.loadTasks()` antes de `deleteTask(task.id)`.
+- [x] `js/model/background/background.js`: importar `userManager` y escuchar `changes.users` en lugar de `changes.currentUser`.
+- [x] `js/model/background/alarm.js`:
+  - [x] Retornar temprano si no hay `currentUser` en `setupAlarms()`.
+  - [x] Usar `chrome.alarms.get` para no reiniciar temporizadores/Pomodoro en cada guardado.
+  - [x] No programar fechas únicas ya vencidas (`alarmTime <= Date.now()`).
+- [x] `js/model/background/managertask.js`: escapar primero caracteres especiales de RegExp y después convertir `*` en `.*` en `closeTabsByUrlPattern()`.
+- [x] `js/controller/password.js`: corregir `getTasks('trashed')` → `getTasks('trash')`.
 
 ## Paso 2 · Sanitización del DOM y limpieza de logs sensibles
 - [ ] Reemplazar `innerHTML` por `createElement` + `textContent` en `js/controller/display.js`, `js/controller/crud/crudtask.js` (validar esquema `http:`/`https:` en enlaces) y `js/controller/userprofile.js`.

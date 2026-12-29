@@ -38,7 +38,7 @@ async function confirmPasswordAction() {
     // Find the task in the available lists
     const task = taskManager.getTasks('tasks').find(t => t.id === currentTaskId) ||
         await taskManager.getTasks('archived').find(t => t.id === currentTaskId) ||
-        await taskManager.getTasks('trashed').find(t => t.id === currentTaskId);
+        await taskManager.getTasks('trash').find(t => t.id === currentTaskId);
 
     // Validate if the task exists and if the password is correct
     if (task && validatePasswordInput(task.password, inputPassword)) {
@@ -102,7 +102,7 @@ function passwordListener() {
     inputPassword.addEventListener('input', () => {
         const task = taskManager.getTasks('tasks').find(t => t.id === currentTaskId) ||
             taskManager.getTasks('archived').find(t => t.id === currentTaskId) ||
-            taskManager.getTasks('trashed').find(t => t.id === currentTaskId);
+            taskManager.getTasks('trash').find(t => t.id === currentTaskId);
         if (task) {
             validatePasswordInput(task.password, inputPassword);
         }
