@@ -1,0 +1,73 @@
+# Roadmap · ToDo Recall v1.0+
+
+Plan de acción basado en `plan-todo-recall.md` y adaptado a la rama `feat/v1-improved` para avanzar paso a paso.
+
+## Decisiones pendientes
+- [ ] Definir si se mantiene soporte para Firefox (`manifest/firefox/manifest.json`, actualmente MV2) o si v1.0 se enfoca solo en Chrome MV3.
+
+---
+
+## Paso 0 · Preparación del entorno remoto y pruebas base
+- [x] Crear rama `feat/v1-improved` desde `main` (`12c2936`).
+- [x] Añadir `.gitignore`, `package.json` con versiones exactas (`vitest`, `papaparse`), `package-lock.json` y `vitest.config.js`.
+- [x] Crear este `ROADMAP.md` para seguimiento en el repositorio remoto.
+- [x] Verificar ejecución base de `npm test`.
+- [x] Subir rama `feat/v1-improved` a GitHub.
+
+## Paso 1 · Correcciones críticas de datos y alarmas
+- [ ] `js/model/background/destroytask.js`: llamar `await taskManager.loadTasks()` antes de `deleteTask(task.id)`.
+- [ ] `js/model/background/background.js`: importar `userManager` y escuchar `changes.users` en lugar de `changes.currentUser`.
+- [ ] `js/model/background/alarm.js`:
+  - [ ] Retornar temprano si no hay `currentUser` en `setupAlarms()`.
+  - [ ] Usar `chrome.alarms.get` para no reiniciar temporizadores/Pomodoro en cada guardado.
+  - [ ] No programar fechas únicas ya vencidas (`alarmTime <= Date.now()`).
+- [ ] `js/model/background/managertask.js`: escapar primero caracteres especiales de RegExp y después convertir `*` en `.*` en `closeTabsByUrlPattern()`.
+- [ ] `js/controller/password.js`: corregir `getTasks('trashed')` → `getTasks('trash')`.
+
+## Paso 2 · Sanitización del DOM y limpieza de logs sensibles
+- [ ] Reemplazar `innerHTML` por `createElement` + `textContent` en `js/controller/display.js`, `js/controller/crud/crudtask.js` (validar esquema `http:`/`https:` en enlaces) y `js/controller/userprofile.js`.
+- [ ] Eliminar `console.log`/`console.warn` con datos descifrados, tareas o CSV en `encrypt.js`, `storagewrapper.js`, `csv.js` y `storagetask.js`.
+
+## Paso 3 · CSV seguro y robusto
+- [ ] Sustituir parser/exportador manual en `js/controller/csv.js` por `papaparse` empaquetado localmente.
+- [ ] Usar `await` en cada `taskManager.addTask(...)`.
+- [ ] Validar tamaño máximo, columnas permitidas y esquema de URL (`http`/`https`).
+- [ ] Neutralizar fórmulas en exportación (`=`, `+`, `-`, `@`) y avisar que el CSV no va cifrado.
+
+## Paso 4 · Cifrado y sesión (contraseña maestra)
+- [ ] Eliminar `syncToLocalStorage()` / `syncToChromeStorage()` en `js/model/storage/storagetask.js` y limpiar copias heredadas en `localStorage`.
+- [ ] Implementar cifrado de dos niveles (clave de datos AES-256 + clave derivada con PBKDF2-SHA-256 ≥ 600.000 iteraciones y sal por usuario) con parámetros versionados y IV nuevo por guardado.
+- [ ] Mantener la clave desbloqueada solo en `chrome.storage.session` con bloqueo automático configurable (15 min por defecto).
+- [ ] Usar `ensureInitializedEncryption()` en `storagewrapper.js`.
+- [ ] Eliminar usuario/contraseña `default` y contraseñas de tareas en texto plano.
+- [ ] Añadir respaldo cifrado con contraseña propia y migración segura verificada antes de borrar `encryptionKey`.
+- [ ] Manejar alarmas con la extensión bloqueada (notificación genérica; acciones de pestañas al desbloquear).
+- [ ] Comunicar límites de seguridad en la UI/documentación.
+
+## Paso 5 · Permisos mínimos, CSP y limpieza de manifiestos
+- [ ] Eliminar `changeTabColorBeforeNotification()` y `getColorsFromCSS()` en `js/model/background/notification.js`.
+- [ ] En `manifest.json` y `manifest/chrome/manifest.json`: quitar `host_permissions`, `content_scripts`, `scripting` y `activeTab`; mantener `alarms`, `storage`, `notifications` y `tabs`; mover `bookmarks` a `optional_permissions`.
+- [ ] Pedir permiso `bookmarks` bajo demanda en `js/controller/autobookmark.js`.
+- [ ] Endurecer CSP (`default-src 'self'; script-src 'self'; object-src 'none'; base-uri 'none'; img-src 'self'; connect-src 'none'`).
+- [ ] Actualizar descripción (sin mención a CS50x) y subir versión a `1.0.0`.
+- [ ] Mover estilos en línea a CSS (`js/view/taskmenu.js`, `js/controller/display.js`).
+
+## Paso 6 · Pruebas automatizadas y verificación
+- [ ] Pruebas con Vitest para cifrado, bloqueo, migración, CSV malicioso, alarmas y `destroyTask`.
+- [ ] Revisión manual en DevTools de Chrome (sin títulos, URLs ni contraseñas en claro en storage).
+
+## Paso 7 · Empaquetado y publicación v1.0 (sin anuncios)
+- [ ] Script de build/ZIP que incluya solo los archivos de la extensión.
+- [ ] Publicar política de privacidad (GitHub Pages o Netlify).
+- [ ] Preparar capturas, icono de 128 px, descripciones ES/EN y justificación de permisos.
+- [ ] Registrar cuenta en Chrome Web Store (5 USD) y enviar v1.0.
+
+## Paso 8 · Mejoras de producto (v1.0.x)
+- [ ] Popup más amplio (~360 px) y modo oscuro.
+- [ ] Crear tarea desde la pestaña actual con un clic y atajo de teclado.
+- [ ] Posponer alarma (*snooze*) desde la notificación.
+
+## Paso 9 · Patrocinios/anuncios propios (v1.1)
+- [ ] Habilitar únicamente el dominio propio en `connect-src` de la CSP.
+- [ ] Espacio “Patrocinado” al pie del menú principal leyendo `ads.json` con `credentials: 'omit'` y `referrerPolicy: 'no-referrer'`.
+- [ ] Interruptor en Opciones para ocultarlos y actualización de política de privacidad + ficha de tienda.

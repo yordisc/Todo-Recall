@@ -1,0 +1,17 @@
+{
+  "name": "todo-recall",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Task management browser extension with reminders, Pomodoro timers, and local encrypted storage.",
+  "type": "module",
+  "scripts": {
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "papaparse": "5.7.2"
+  },
+  "devDependencies": {
+    "vitest": "5.1.2"
+  }
+}
