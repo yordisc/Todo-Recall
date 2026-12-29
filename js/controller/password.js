@@ -33,8 +33,6 @@ function validatePasswordInput(storedPassword, inputPasswordElement) {
 }
 
 async function confirmPasswordAction() {
-    console.log('Confirming password...');
-
     // Find the task in the available lists
     const task = taskManager.getTasks('tasks').find(t => t.id === currentTaskId) ||
         await taskManager.getTasks('archived').find(t => t.id === currentTaskId) ||
@@ -42,7 +40,6 @@ async function confirmPasswordAction() {
 
     // Validate if the task exists and if the password is correct
     if (task && validatePasswordInput(task.password, inputPassword)) {
-        console.log('Correct password');
         switch (currentAction) {
             case 'view':
                 displayTaskContent(task);
@@ -62,7 +59,6 @@ async function confirmPasswordAction() {
                 showMenu('mainMenu');
         }
     } else {
-        console.log('Incorrect password');
         showError(inputPassword, getTranslation('incorrectPassword'));
         inputPassword.classList.add('error');
     }

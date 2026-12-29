@@ -138,11 +138,9 @@ export async function SetEncrypt(key, value) {
 export async function GetEncrypt(key, value) {
     try {
         const decryptedValue = await decrypt(value);
-        console.log(`Decrypted value for key ${key}:`, decryptedValue);
         try {
             return JSON.parse(decryptedValue);
         } catch (jsonError) {
-            console.warn('Value is not a valid JSON, returning raw decrypted value:', decryptedValue);
             return decryptedValue;
         }
     } catch (error) {

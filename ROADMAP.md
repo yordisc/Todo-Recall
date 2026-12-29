@@ -25,8 +25,8 @@ Plan de acción basado en `plan-todo-recall.md` y adaptado a la rama `feat/v1-im
 - [x] `js/controller/password.js`: corregir `getTasks('trashed')` → `getTasks('trash')`.
 
 ## Paso 2 · Sanitización del DOM y limpieza de logs sensibles
-- [ ] Reemplazar `innerHTML` por `createElement` + `textContent` en `js/controller/display.js`, `js/controller/crud/crudtask.js` (validar esquema `http:`/`https:` en enlaces) y `js/controller/userprofile.js`.
-- [ ] Eliminar `console.log`/`console.warn` con datos descifrados, tareas o CSV en `encrypt.js`, `storagewrapper.js`, `csv.js` y `storagetask.js`.
+- [x] Reemplazar `innerHTML` por `createElement` + `textContent` en `js/controller/display.js`, `js/controller/crud/crudtask.js` (validar esquema `http:`/`https:` en enlaces) y `js/controller/userprofile.js`.
+- [x] Eliminar `console.log`/`console.warn` con datos descifrados, tareas o CSV en `encrypt.js`, `storagewrapper.js`, `csv.js` y `storagetask.js` (además de `password.js`, `cruduser.js`, `validateuser.js`, `alarm.js` y `managertask.js`).
 
 ## Paso 3 · CSV seguro y robusto
 - [ ] Sustituir parser/exportador manual en `js/controller/csv.js` por `papaparse` empaquetado localmente.

@@ -92,7 +92,6 @@ function importCsv() {
         reader.onload = async (e) => {
             try {
                 const text = e.target.result;
-                console.log('CSV file content:', text);
 
                 if (!text || text.trim() === '') {
                     throw new Error('The CSV file is empty.');
@@ -153,8 +152,6 @@ function importCsv() {
 
                     return task;
                 }).filter(task => Object.keys(task).length > 0); // Filter out empty tasks
-
-                console.log('Tasks from CSV:', tasksFromCsv);
 
                 tasksFromCsv.forEach(taskData => {
                     const newTask = new TaskData(taskData);

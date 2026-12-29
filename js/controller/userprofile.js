@@ -123,31 +123,62 @@ function createProfileUserButtons() {
     }
 }
 
+function setLabeledValue(container, label, value) {
+    const valueSpan = document.createElement('span');
+    valueSpan.className = 'value';
+    valueSpan.textContent = String(value);
+    container.replaceChildren(document.createTextNode(`${label}: `), valueSpan);
+}
+
 export async function viewUser() {
     try {
-        // Get the current user from storage
-
         if (!currentUser) {
             console.error('Error: No current user found.');
             return;
         }
 
         // Adjust the value of lastAlarm
-        const lastAlarm = (currentUser.lastAlarm === "N/A" || currentUser.lastAlarm === null) ? `${getTranslation('none')}` : currentUser.lastAlarm;
+        const lastAlarm = (currentUser.lastAlarm === "N/A" || currentUser.lastAlarm === null)
+            ? `${getTranslation('none')}`
+            : currentUser.lastAlarm;
 
-        // Fill the containers with user data
-        document.getElementById('createdTasksContainer').innerHTML =
-            `${getTranslation('createdTasks')}: <span class="value">${currentUser.stats.createdTasks}</span>`;
-        document.getElementById('tasksWithAlarmContainer').innerHTML =
-            `${getTranslation('tasksWithAlarm')}: <span class="value">${currentUser.stats.tasksWithAlarms}</span>`;
-        document.getElementById('lastActivatedAlarmContainer').innerHTML =
-            `${getTranslation('lastActivatedAlarm')}: <span class="value">${lastAlarm}</span>`;
-        document.getElementById('selfDestroyedTasksContainer').innerHTML =
-            `${getTranslation('selfDestroyedTasks')}: <span class="value">${currentUser.stats.destroyedTasks}</span>`;
-        document.getElementById('currentTasksContainer').innerHTML =
-            `${getTranslation('Active')}: <span class="value">${currentUser.stats.currentTasks.active}</span>, ` +
-            `${getTranslation('Archived')}: <span class="value">${currentUser.stats.currentTasks.archived}</span>, ` +
-            `${getTranslation('Trash')}: <span class="value">${currentUser.stats.currentTasks.trash}</span>`;
+        // Fill the containers with user data safely
+        setLabeledValue(
+            document.getElementById('createdTasksContainer'),
+            getTranslation('createdTasks'),
+            currentUser.stats.createdTasks
+        );
+        setLabeledValue(
+            document.getElementById('tasksWithAlarmContainer'),
+            getTranslation('tasksWithAlarm'),
+            currentUser.stats.tasksWithAlarms
+        );
+        setLabeledValue(
+            document.getElementById('lastActivatedAlarmContainer'),
+            getTranslation('lastActivatedAlarm'),
+            lastAlarm
+        );
+        setLabeledValue(
+            document.getElementById('selfDestroyedTasksContainer'),
+            getTranslation('selfDestroyedTasks'),
+            currentUser.stats.destroyedTasks
+        );
+
+        const currentTasksContainer = document.getElementById('currentTasksContainer');
+        const makeValueSpan = (val) => {
+            const span = document.createElement('span');
+            span.className = 'value';
+            span.textContent = String(val);
+            return span;
+        };
+        currentTasksContainer.replaceChildren(
+            document.createTextNode(`${getTranslation('Active')}: `),
+            makeValueSpan(currentUser.stats.currentTasks.active),
+            document.createTextNode(`, ${getTranslation('Archived')}: `),
+            makeValueSpan(currentUser.stats.currentTasks.archived),
+            document.createTextNode(`, ${getTranslation('Trash')}: `),
+            makeValueSpan(currentUser.stats.currentTasks.trash)
+        );
     } catch (error) {
         console.error('Error displaying user data:', error);
     }

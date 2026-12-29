@@ -52,12 +52,10 @@ function validatePasswordConfirmR() {
     if (confirmPassword === '' || confirmPassword !== password) {
         showError(registerPasswordConfirm, getTranslation('passwordMismatch'));
         registerPasswordConfirm.classList.add('error');
-        console.log('error passwords do not match');
         return false;
     } else {
         clearError(registerPasswordConfirm);
         registerPasswordConfirm.classList.add('success');
-        console.log('passwords match');
         return true;
     }
 }

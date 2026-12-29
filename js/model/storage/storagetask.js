@@ -32,15 +32,12 @@ export default class StorageTask {
     async loadTasks() {
         try {
             const tasks = await this.storageWrapper.getItem('tasks');
-            console.log('Loaded tasks from storage:', tasks);
             this.tasks = this.validateArray(tasks).map(taskData => new TaskData(taskData));
 
             const archivedTasks = await this.storageWrapper.getItem('archivedTasks');
-            console.log('Loaded archivedTasks from storage:', archivedTasks);
             this.archivedTasks = this.validateArray(archivedTasks).map(taskData => new TaskData(taskData));
 
             const trashTasks = await this.storageWrapper.getItem('trashTasks');
-            console.log('Loaded trashTasks from storage:', trashTasks);
             this.trashTasks = this.validateArray(trashTasks).map(taskData => new TaskData(taskData));
             this.emit('tasksUpdated');
         } catch (error) {
@@ -92,10 +89,6 @@ export default class StorageTask {
                 trashTasks = trashTasks.filter(task => task.iduser === userId);
             }
 
-            console.log('Filtered tasks:', tasks);
-            console.log('Filtered archivedTasks:', archivedTasks);
-            console.log('Filtered trashTasks:', trashTasks);
-
             return { tasks, archivedTasks, trashTasks };
         } catch (error) {
             console.error('Failed to get tasks:', error);
@@ -108,7 +101,6 @@ export default class StorageTask {
             let tasks = await this.storageWrapper.getItem('tasks');
             tasks = Array.isArray(tasks) ? tasks : [];
             this.tasks = this.validateArray(tasks).map(taskData => new TaskData(taskData));
-            console.log('Fetched tasks:', tasks);
             return this.tasks || [];
         } catch (e) {
             console.error('Error fetching tasks:', e);

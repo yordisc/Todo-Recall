@@ -57,7 +57,6 @@ export default class StorageWrapper {
             try {
                 const encryptedValue = value.slice(4); // Remove "ENC:"
                 const decryptedValue = await GetEncrypt(key, encryptedValue); // Decrypt
-                console.log(`Decrypted value for key ${key}:`, decryptedValue);
                 return decryptedValue || null; // Return the decrypted value
             } catch (error) {
                 console.error(`Error decrypting value for key ${key}:`, error);

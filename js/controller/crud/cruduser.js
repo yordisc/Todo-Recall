@@ -66,7 +66,6 @@ async function registerUser() {
             console.log(`New user created and active: ${currentUser.username}`);
         } else {
             console.log('Error creating or activating the new user.');
-            console.log('Current user:', currentUser); // Add logging here
         }
     } catch (error) {
         console.error('Error registering the user:', error);

@@ -38,7 +38,6 @@ function getTimerSignature(task) {
 
 export async function setAlarm(task, metaOverride = null) {
     const ext = getBrowser();
-    console.log(`Setting alarm for task: ${task.title} at ${task.timer}`);
 
     if (!task.timer) {
         await ext.alarms.clear(task.id);
@@ -56,7 +55,7 @@ export async function setAlarm(task, metaOverride = null) {
     if (task.pomodoro) {
         const minutes = parseInt(task.timer, 10);
         if (isNaN(minutes) || minutes <= 0) {
-            console.error(`Invalid timer for Pomodoro task: ${task.title}`);
+            console.error(`Invalid timer for Pomodoro task: ${task.id}`);
             return false;
         }
         if (existing && existing.scheduledTime > nowMs && meta[task.id] === signature) {
@@ -66,7 +65,7 @@ export async function setAlarm(task, metaOverride = null) {
     } else {
         alarmTime = calculateAlarmTime(task.timer, now);
         if (isNaN(alarmTime)) {
-            console.error(`Invalid alarm time for task: ${task.title}`);
+            console.error(`Invalid alarm time for task: ${task.id}`);
             return false;
         }
         if (task.timer.includes('T') && alarmTime <= nowMs) {
@@ -84,7 +83,6 @@ export async function setAlarm(task, metaOverride = null) {
         }
     }
 
-    console.log(`Final alarm time for task: ${task.title} is ${new Date(alarmTime).toISOString()}`);
     await ext.alarms.create(task.id, { when: alarmTime });
     meta[task.id] = signature;
     if (!metaOverride) await saveAlarmMeta(meta);
@@ -99,14 +97,14 @@ export function calculateAlarmTime(timer, now = new Date()) {
     if (timer.includes('T')) {
         const alarmTime = new Date(timer).getTime();
         if (isNaN(alarmTime)) {
-            console.error(`Invalid datetime-local format for timer: ${timer}`);
+            console.error('Invalid datetime-local format for timer');
             return NaN;
         }
         return alarmTime;
     } else {
         const [hours, minutes] = timer.split(':').map(Number);
         if (isNaN(hours) || isNaN(minutes) || hours < 0 || hours > 23 || minutes < 0 || minutes > 59) {
-            console.error(`Invalid time format for timer: ${timer}`);
+            console.error('Invalid time format for timer');
             return NaN;
         }
 
@@ -120,23 +118,18 @@ export function calculateAlarmTime(timer, now = new Date()) {
 
 export async function handleAlarm(alarm) {
     try {
-        console.log(`Alarm triggered for task ID: ${alarm.name}`);
-
         let tasks = await taskManager.fetchTasks();
         let task = tasks.find(t => t.id === alarm.name);
 
         if (!task) {
-            return console.log(`Task not found for ID: ${alarm.name}`);
+            return;
         }
-
-        console.log(`Executing task: ${task.title}`);
 
         let currentUser = await userManager.getCurrentUser();
         if (currentUser) {
             let now = new Date().toISOString();
             currentUser.setLastAlarm(now);
             await userManager.saveUsers();
-            console.log(`Last alarm set for user ${currentUser.username} at ${now}`);
         } else {
             console.error('No current user available');
         }
