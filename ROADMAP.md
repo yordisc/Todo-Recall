@@ -37,10 +37,10 @@ Plan de acción basado en `plan-todo-recall.md` y adaptado a la rama `feat/v1-im
 ## Paso 4 · Cifrado y sesión (contraseña maestra) — dividido en 4 partes
 
 ### Paso 4A · Núcleo criptográfico de dos niveles y limpieza de copias en claro
-- [ ] Eliminar `syncToLocalStorage()` / `syncToChromeStorage()` (y su llamada en `updateTask()`) en `js/model/storage/storagetask.js` y añadir limpieza de copias heredadas en `localStorage`.
-- [ ] Rediseñar `js/model/storage/encrypt/encrypt.js` con dos niveles de claves (clave de datos AES-GCM-256 aleatoria + clave derivada con PBKDF2-SHA-256 ≥ 600.000 iteraciones y sal por usuario).
-- [ ] Guardar parámetros versionados (`version`, `kdf`, `iterations`, `salt`, clave cifrada e IV) y usar un IV nuevo en cada guardado.
-- [ ] Soportar cambio de contraseña maestra re-cifrando únicamente la clave de datos.
+- [x] Eliminar `syncToLocalStorage()` / `syncToChromeStorage()` (y su llamada en `updateTask()`) en `js/model/storage/storagetask.js` y añadir limpieza de copias heredadas en `localStorage`.
+- [x] Rediseñar `js/model/storage/encrypt/encrypt.js` con dos niveles de claves (clave de datos AES-GCM-256 aleatoria + clave derivada con PBKDF2-SHA-256 ≥ 600.000 iteraciones y sal por usuario).
+- [x] Guardar parámetros versionados (`version`, `kdf`, `iterations`, `salt`, clave cifrada e IV) y usar un IV nuevo en cada guardado.
+- [x] Soportar cambio de contraseña maestra re-cifrando únicamente la clave de datos.
 
 ### Paso 4B · Sesión en memoria, bloqueo automático y `StorageWrapper`
 - [ ] Mantener la clave desbloqueada únicamente en `chrome.storage.session` (memoria).

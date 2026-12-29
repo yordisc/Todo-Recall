@@ -2,6 +2,18 @@
 import TaskData from '../data/taskdata.js';
 import { generateTaskId } from '../extension/idgen.js';
 
+export const LEGACY_LOCAL_STORAGE_KEYS = ['tasks', 'archivedTasks', 'trashTasks'];
+
+export function purgeLegacyPlaintextLocalStorage(storage = globalThis.localStorage) {
+    if (!storage || typeof storage.removeItem !== 'function') {
+        return false;
+    }
+    for (const key of LEGACY_LOCAL_STORAGE_KEYS) {
+        storage.removeItem(key);
+    }
+    return true;
+}
+
 export default class StorageTask {
     constructor(userManager, storageWrapper) {
         this.userManager = userManager;
@@ -49,24 +61,6 @@ export default class StorageTask {
         await this.storageWrapper.setItem('tasks', this.tasks || []);
         await this.storageWrapper.setItem('archivedTasks', this.archivedTasks || []);
         await this.storageWrapper.setItem('trashTasks', this.trashTasks || []);
-    }
-
-    async syncToLocalStorage() {
-        const tasks = await this.storageWrapper.getItem('tasks');
-        localStorage.setItem('tasks', JSON.stringify(tasks));
-        const archivedTasks = await this.storageWrapper.getItem('archivedTasks');
-        localStorage.setItem('archivedTasks', JSON.stringify(archivedTasks));
-        const trashTasks = await this.storageWrapper.getItem('trashTasks');
-        localStorage.setItem('trashTasks', JSON.stringify(trashTasks));
-    }
-
-    async syncToChromeStorage() {
-        const tasks = JSON.parse(localStorage.getItem('tasks')) || [];
-        await this.storageWrapper.setItem('tasks', tasks);
-        const archivedTasks = JSON.parse(localStorage.getItem('archivedTasks')) || [];
-        await this.storageWrapper.setItem('archivedTasks', archivedTasks);
-        const trashTasks = JSON.parse(localStorage.getItem('trashTasks')) || [];
-        await this.storageWrapper.setItem('trashTasks', trashTasks);
     }
 
     async getAllTasks() {
@@ -137,9 +131,6 @@ export default class StorageTask {
         if (taskIndex > -1) {
             Object.assign(this.tasks[taskIndex], updatedTaskData);
             await this.updateStorage();
-            if (this.storageWrapper.isExtension) {
-                await this.syncToLocalStorage();
-            }
         }
         await currentUser.updateStats();
     }
