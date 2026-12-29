@@ -34,15 +34,28 @@ Plan de acción basado en `plan-todo-recall.md` y adaptado a la rama `feat/v1-im
 - [x] Validar tamaño máximo, columnas permitidas y esquema de URL (`http`/`https`).
 - [x] Neutralizar fórmulas en exportación (`=`, `+`, `-`, `@`) y avisar que el CSV no va cifrado.
 
-## Paso 4 · Cifrado y sesión (contraseña maestra)
-- [ ] Eliminar `syncToLocalStorage()` / `syncToChromeStorage()` en `js/model/storage/storagetask.js` y limpiar copias heredadas en `localStorage`.
-- [ ] Implementar cifrado de dos niveles (clave de datos AES-256 + clave derivada con PBKDF2-SHA-256 ≥ 600.000 iteraciones y sal por usuario) con parámetros versionados y IV nuevo por guardado.
-- [ ] Mantener la clave desbloqueada solo en `chrome.storage.session` con bloqueo automático configurable (15 min por defecto).
-- [ ] Usar `ensureInitializedEncryption()` en `storagewrapper.js`.
-- [ ] Eliminar usuario/contraseña `default` y contraseñas de tareas en texto plano.
-- [ ] Añadir respaldo cifrado con contraseña propia y migración segura verificada antes de borrar `encryptionKey`.
-- [ ] Manejar alarmas con la extensión bloqueada (notificación genérica; acciones de pestañas al desbloquear).
-- [ ] Comunicar límites de seguridad en la UI/documentación.
+## Paso 4 · Cifrado y sesión (contraseña maestra) — dividido en 4 partes
+
+### Paso 4A · Núcleo criptográfico de dos niveles y limpieza de copias en claro
+- [ ] Eliminar `syncToLocalStorage()` / `syncToChromeStorage()` (y su llamada en `updateTask()`) en `js/model/storage/storagetask.js` y añadir limpieza de copias heredadas en `localStorage`.
+- [ ] Rediseñar `js/model/storage/encrypt/encrypt.js` con dos niveles de claves (clave de datos AES-GCM-256 aleatoria + clave derivada con PBKDF2-SHA-256 ≥ 600.000 iteraciones y sal por usuario).
+- [ ] Guardar parámetros versionados (`version`, `kdf`, `iterations`, `salt`, clave cifrada e IV) y usar un IV nuevo en cada guardado.
+- [ ] Soportar cambio de contraseña maestra re-cifrando únicamente la clave de datos.
+
+### Paso 4B · Sesión en memoria, bloqueo automático y `StorageWrapper`
+- [ ] Mantener la clave desbloqueada únicamente en `chrome.storage.session` (memoria).
+- [ ] Implementar bloqueo manual y bloqueo automático configurable por inactividad (15 min por defecto).
+- [ ] Actualizar `js/model/storage/storagewrapper.js` para usar `ensureInitializedEncryption()` y rechazar lecturas/escrituras cifradas cuando la bóveda esté bloqueada (sin caer a texto plano).
+
+### Paso 4C · Flujo de usuarios, eliminación de `default` y contraseñas de tareas
+- [ ] Eliminar usuario/contraseña `default` en `js/model/storage/storageuser.js` y dejar de guardar/comparar contraseñas en texto plano en `userdata.js` y `password.js`.
+- [ ] Integrar flujo de creación/desbloqueo de bóveda y configuración de tiempo de bloqueo automático en la UI.
+- [ ] Comunicar en la UI los límites de seguridad (pérdida de contraseña maestra = datos irrecuperables; no protege frente a malware con la extensión desbloqueada).
+
+### Paso 4D · Migración verificada, respaldo cifrado y alarmas con bóveda bloqueada
+- [ ] Migración segura desde v0.1.0: re-cifrar, verificar lectura y solo entonces borrar `encryptionKey` y copias heredadas de `localStorage`.
+- [ ] Exportación/importación de respaldo cifrado (JSON) con contraseña propia del respaldo.
+- [ ] Alarmas con bóveda bloqueada: guardar solo `{ id, when }` sin cifrar, mostrar notificación genérica (“Tienes un recordatorio”) y encolar `openLink`/`closeTab` hasta el desbloqueo.
 
 ## Paso 5 · Permisos mínimos, CSP y limpieza de manifiestos
 - [ ] Eliminar `changeTabColorBeforeNotification()` y `getColorsFromCSS()` en `js/model/background/notification.js`.
