@@ -53,10 +53,12 @@ function ButtonUserSetting() {
 function createProfileUserButtons() {
 
     const buttonsContainer = document.getElementById('buttonsContainerUserSession');
+    if (!buttonsContainer) {
+        return;
+    }
     buttonsContainer.textContent = ''; // Clear the current container
 
     if (!currentUser) {
-        console.error('No active user found.');
         return;
     }
 

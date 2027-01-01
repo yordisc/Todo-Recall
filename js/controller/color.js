@@ -43,7 +43,7 @@ function updateMenuColor(menuId, color) {
 }
 
 // Function to update the color of all menus
-async function updateAllMenusColor(color) {
+async function updateAllMenusColor(color, { persist = true } = {}) {
     document.querySelectorAll('.view').forEach(menu => {
         menu.classList.remove(...colors.map(c => c.value));
         menu.classList.add(color);
@@ -55,15 +55,13 @@ async function updateAllMenusColor(color) {
     document.documentElement.style.setProperty('--menu-bg-color', bgColor);
     document.documentElement.style.setProperty('--menu-text-color', textColor);
 
-    // Check if user is logged in before attempting to update user menu color settings
-    if (currentUser) {
+    // Persist only when explicitly requested and a user is logged in
+    if (persist && currentUser) {
         try {
             await userManager.updateMenuColor(color);
         } catch (error) {
             console.error('Error updating user menu color:', error);
         }
-    } else {
-        console.warn('No user is currently logged in, menu color will not be saved.');
     }
 }
 
@@ -108,7 +106,7 @@ async function initializeMenuColor() {
 
     // Load language translations first
     const translations = JSON.parse(localStorage.getItem('translations')) || {};
-    await updateAllMenusColor(savedMenuColor);
+    await updateAllMenusColor(savedMenuColor, { persist: false });
 
     const menuColor = document.getElementById('menuColor');
     const taskColor = document.getElementById('taskColor');

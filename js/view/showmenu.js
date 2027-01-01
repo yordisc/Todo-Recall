@@ -20,9 +20,11 @@ ${loginUserMenu}
 ${profileUserMenu}
 `;
 
+const PUBLIC_MENUS = ['vaultSetupMenu', 'vaultUnlockMenu', 'registerUserMenu', 'loginUserMenu'];
+
 // Show menu by ID
 function showMenu(menuId) {
-    if (menuId !== 'vaultSetupMenu' && menuId !== 'vaultUnlockMenu') {
+    if (!PUBLIC_MENUS.includes(menuId)) {
         buttonUserProfile();
     }
 
