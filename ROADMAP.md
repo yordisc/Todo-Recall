@@ -53,9 +53,9 @@ Plan de acción basado en `plan-todo-recall.md` y adaptado a la rama `feat/v1-im
 - [x] Comunicar en la UI los límites de seguridad (pérdida de contraseña maestra = datos irrecuperables; no protege frente a malware con la extensión desbloqueada).
 
 ### Paso 4D · Migración verificada, respaldo cifrado y alarmas con bóveda bloqueada
-- [ ] Migración segura desde v0.1.0: re-cifrar, verificar lectura y solo entonces borrar `encryptionKey` y copias heredadas de `localStorage`.
-- [ ] Exportación/importación de respaldo cifrado (JSON) con contraseña propia del respaldo.
-- [ ] Alarmas con bóveda bloqueada: guardar solo `{ id, when }` sin cifrar, mostrar notificación genérica (“Tienes un recordatorio”) y encolar `openLink`/`closeTab` hasta el desbloqueo.
+- [x] Migración segura desde v0.1.0: re-cifrar, verificar lectura y solo entonces borrar `encryptionKey` y copias heredadas de `localStorage` (`js/model/storage/encrypt/migration.js`).
+- [x] Exportación/importación de respaldo cifrado (JSON) con contraseña propia del respaldo (`js/model/storage/encrypt/backup.js`).
+- [x] Alarmas con bóveda bloqueada: guardar solo `{ id, when }` sin cifrar, mostrar notificación genérica (“Tienes un recordatorio”) y encolar `openLink`/`closeTab` hasta el desbloqueo (`alarm.js`, `notification.js`, `vault.js`).
 
 ## Paso 5 · Permisos mínimos, CSP y limpieza de manifiestos
 - [ ] Eliminar `changeTabColorBeforeNotification()` y `getColorsFromCSS()` en `js/model/background/notification.js`.

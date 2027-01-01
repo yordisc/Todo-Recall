@@ -1,36 +1,62 @@
 // model/background/notification.js
 
-let browser = typeof chrome !== "undefined" ? chrome : browser;
+export const LOCKED_REMINDER_MESSAGE = 'Tienes un recordatorio';
+
+function getBrowser() {
+    return typeof globalThis.chrome !== 'undefined' ? globalThis.chrome : globalThis.browser;
+}
 
 export async function createNotification(task) {
     if (!task.id || !task.title || !task.description) {
-        return console.error(`Missing required properties for notification: ${JSON.stringify(task)}`);
+        return console.error(`Missing required properties for notification: ${task?.id || 'unknown'}`);
     }
 
     if (!(await checkNotificationPermission())) {
-        return console.log("Notification permission not available.");
+        return console.log('Notification permission not available.');
     }
 
+    const ext = getBrowser();
     try {
-        const notificationId = await browser.notifications.create({
+        await ext.notifications.create({
             type: 'basic',
-            iconUrl: browser.runtime.getURL('src/icon48.png'),
+            iconUrl: ext.runtime.getURL('src/icon48.png'),
             title: task.title,
             message: task.description
         });
-        console.log(`Notification created with ID: ${notificationId}`);
     } catch (error) {
         console.error(`Error creating notification: ${error.message}`);
     }
 }
 
+export async function createLockedNotification() {
+    if (!(await checkNotificationPermission())) {
+        return;
+    }
+
+    const ext = getBrowser();
+    try {
+        await ext.notifications.create({
+            type: 'basic',
+            iconUrl: ext.runtime.getURL('src/icon48.png'),
+            title: 'ToDo Recall',
+            message: LOCKED_REMINDER_MESSAGE,
+        });
+    } catch (error) {
+        console.error(`Error creating locked notification: ${error.message}`);
+    }
+}
+
 function checkNotificationPermission() {
+    const ext = getBrowser();
     return new Promise(resolve => {
-        browser.permissions.contains({ permissions: ['notifications'] })
-            .then(result => resolve(result))
+        if (!ext?.permissions?.contains) {
+            resolve(true);
+            return;
+        }
+        Promise.resolve(ext.permissions.contains({ permissions: ['notifications'] }))
+            .then(result => resolve(Boolean(result)))
             .catch(() => resolve(false));
     });
-
 }
 
 export async function changeTabColorBeforeNotification(task) {

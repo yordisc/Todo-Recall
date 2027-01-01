@@ -10,6 +10,8 @@ import {
     touchSessionActivity,
 } from '../model/storage/encrypt/session.js';
 import { storageTodoRecall } from '../model/init.js';
+import { hasLegacyEncryptionKey, migrateLegacyData } from '../model/storage/encrypt/migration.js';
+import { flushPendingAlarmActions } from '../model/background/alarm.js';
 import { showMenu } from '../view/showmenu.js';
 
 export const VAULT_ENVELOPE_KEY = 'vaultKeyEnvelope';
@@ -37,6 +39,12 @@ export async function setupVault(password, confirmPassword) {
         throw new Error('Las contraseñas maestras no coinciden.');
     }
 
+    if (await hasLegacyEncryptionKey()) {
+        await migrateLegacyData(masterPassword);
+        storageTodoRecall.invalidateEncryptionState();
+        return getVaultEnvelope();
+    }
+
     const { dataKey, envelope } = await createVaultKeyBundle(masterPassword);
     await storageTodoRecall.setItem(VAULT_ENVELOPE_KEY, envelope);
     await saveSessionKey(dataKey);
@@ -51,6 +59,11 @@ export async function unlockExistingVault(password) {
     }
     const dataKey = await unlockVault(envelope, password);
     storageTodoRecall.invalidateEncryptionState();
+    try {
+        await flushPendingAlarmActions();
+    } catch (error) {
+        console.error('Error flushing pending alarm actions:', error.message);
+    }
     return Boolean(dataKey);
 }
 

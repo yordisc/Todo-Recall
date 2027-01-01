@@ -3,33 +3,89 @@
 import TaskData from '../data/taskdata.js';
 import taskManager, { userManager } from '../init.js';
 import { destroyTask } from './destroytask.js';
-import { createNotification, changeTabColorBeforeNotification } from './notification.js';
+import { createNotification, createLockedNotification, changeTabColorBeforeNotification } from './notification.js';
 import { executeTaskAction, rescheduleTask, reschedulePomodoroTask } from './managertask.js';
+import { isVaultUnlocked } from '../storage/encrypt/encrypt.js';
+import { restoreSessionKey } from '../storage/encrypt/session.js';
 
 const ALARM_META_KEY = 'alarmMeta';
+export const ALARM_SCHEDULE_KEY = 'alarmSchedule';
+export const PENDING_ALARM_ACTIONS_KEY = 'pendingAlarmActions';
 
 function getBrowser() {
     return typeof globalThis.chrome !== 'undefined' ? globalThis.chrome : globalThis.browser;
 }
 
-async function getAlarmMeta() {
-    const storage = getBrowser().storage?.local;
-    if (!storage) return {};
+async function getLocalJson(key, fallback) {
+    const storage = getBrowser()?.storage?.local;
+    if (!storage) return fallback;
     return new Promise((resolve) => {
-        storage.get([ALARM_META_KEY], (result) => {
-            resolve(result?.[ALARM_META_KEY] && typeof result[ALARM_META_KEY] === 'object'
-                ? result[ALARM_META_KEY]
-                : {});
+        storage.get([key], (result) => {
+            resolve(result?.[key] !== undefined ? result[key] : fallback);
         });
     });
 }
 
-async function saveAlarmMeta(meta) {
-    const storage = getBrowser().storage?.local;
+async function setLocalJson(key, value) {
+    const storage = getBrowser()?.storage?.local;
     if (!storage) return;
     return new Promise((resolve) => {
-        storage.set({ [ALARM_META_KEY]: meta }, () => resolve());
+        storage.set({ [key]: value }, () => resolve());
     });
+}
+
+async function getAlarmMeta() {
+    const meta = await getLocalJson(ALARM_META_KEY, {});
+    return meta && typeof meta === 'object' && !Array.isArray(meta) ? meta : {};
+}
+
+async function saveAlarmMeta(meta) {
+    await setLocalJson(ALARM_META_KEY, meta);
+}
+
+export async function getAlarmSchedule() {
+    const schedule = await getLocalJson(ALARM_SCHEDULE_KEY, []);
+    return Array.isArray(schedule) ? schedule : [];
+}
+
+async function saveAlarmSchedule(schedule) {
+    // Store strictly { id, when } outside encryption — never title, description, URL, or password
+    const minimal = schedule
+        .filter((entry) => entry && typeof entry.id === 'string' && Number.isFinite(entry.when))
+        .map(({ id, when }) => ({ id, when }));
+    await setLocalJson(ALARM_SCHEDULE_KEY, minimal);
+}
+
+async function upsertAlarmSchedule(id, when) {
+    const schedule = await getAlarmSchedule();
+    const filtered = schedule.filter((entry) => entry.id !== id);
+    filtered.push({ id, when });
+    await saveAlarmSchedule(filtered);
+}
+
+async function removeAlarmSchedule(id) {
+    const schedule = await getAlarmSchedule();
+    const filtered = schedule.filter((entry) => entry.id !== id);
+    if (filtered.length !== schedule.length) {
+        await saveAlarmSchedule(filtered);
+    }
+}
+
+export async function getPendingAlarmActions() {
+    const pending = await getLocalJson(PENDING_ALARM_ACTIONS_KEY, []);
+    return Array.isArray(pending) ? pending : [];
+}
+
+async function queuePendingAlarmAction(taskId) {
+    const pending = await getPendingAlarmActions();
+    if (!pending.some((item) => item.id === taskId)) {
+        pending.push({ id: taskId, triggeredAt: Date.now() });
+        await setLocalJson(PENDING_ALARM_ACTIONS_KEY, pending);
+    }
+}
+
+async function clearPendingAlarmActions() {
+    await setLocalJson(PENDING_ALARM_ACTIONS_KEY, []);
 }
 
 function getTimerSignature(task) {
@@ -41,6 +97,7 @@ export async function setAlarm(task, metaOverride = null) {
 
     if (!task.timer) {
         await ext.alarms.clear(task.id);
+        await removeAlarmSchedule(task.id);
         return false;
     }
 
@@ -59,6 +116,7 @@ export async function setAlarm(task, metaOverride = null) {
             return false;
         }
         if (existing && existing.scheduledTime > nowMs && meta[task.id] === signature) {
+            await upsertAlarmSchedule(task.id, existing.scheduledTime);
             return false;
         }
         alarmTime = nowMs + minutes * 60 * 1000;
@@ -72,18 +130,21 @@ export async function setAlarm(task, metaOverride = null) {
             if (existing) {
                 await ext.alarms.clear(task.id);
             }
+            await removeAlarmSchedule(task.id);
             delete meta[task.id];
             if (!metaOverride) await saveAlarmMeta(meta);
             return false;
         }
         if (existing && Math.abs(existing.scheduledTime - alarmTime) < 1000) {
             meta[task.id] = signature;
+            await upsertAlarmSchedule(task.id, existing.scheduledTime);
             if (!metaOverride) await saveAlarmMeta(meta);
             return false;
         }
     }
 
     await ext.alarms.create(task.id, { when: alarmTime });
+    await upsertAlarmSchedule(task.id, alarmTime);
     meta[task.id] = signature;
     if (!metaOverride) await saveAlarmMeta(meta);
     return true;
@@ -116,12 +177,58 @@ export function calculateAlarmTime(timer, now = new Date()) {
     }
 }
 
+export async function flushPendingAlarmActions() {
+    const pending = await getPendingAlarmActions();
+    if (pending.length === 0) {
+        return 0;
+    }
+    if (!isVaultUnlocked() && !(await restoreSessionKey())) {
+        return 0;
+    }
+
+    // Clear first so a failing action does not cause infinite retries
+    await clearPendingAlarmActions();
+
+    const tasks = await taskManager.fetchTasks();
+    const taskMap = new Map(tasks.map((t) => [t.id, t]));
+    let executed = 0;
+
+    for (const entry of pending) {
+        const task = taskMap.get(entry.id);
+        if (!task) continue;
+
+        await executeTaskAction(task);
+        executed++;
+
+        if (task.destroy) {
+            await destroyTask(task);
+            await removeAlarmSchedule(task.id);
+        } else if (task.pomodoro) {
+            await reschedulePomodoroTask(task);
+        } else if (typeof task.timer === 'string' && !task.timer.includes('T') && task.timer) {
+            await rescheduleTask(task);
+        } else {
+            await removeAlarmSchedule(task.id);
+        }
+    }
+
+    return executed;
+}
+
 export async function handleAlarm(alarm) {
     try {
+        const unlocked = isVaultUnlocked() || await restoreSessionKey();
+        if (!unlocked) {
+            await createLockedNotification();
+            await queuePendingAlarmAction(alarm.name);
+            return;
+        }
+
         let tasks = await taskManager.fetchTasks();
         let task = tasks.find(t => t.id === alarm.name);
 
         if (!task) {
+            await removeAlarmSchedule(alarm.name);
             return;
         }
 
@@ -142,10 +249,13 @@ export async function handleAlarm(alarm) {
 
             if (task.destroy) {
                 await destroyTask(task);
+                await removeAlarmSchedule(task.id);
             } else if (task.pomodoro) {
                 await reschedulePomodoroTask(task);
             } else if (!task.timer.includes('T')) {
                 await rescheduleTask(task);
+            } else {
+                await removeAlarmSchedule(task.id);
             }
         }, 3000);
     } catch (error) {
@@ -155,6 +265,10 @@ export async function handleAlarm(alarm) {
 
 export async function setupAlarms() {
     try {
+        if (!isVaultUnlocked() && !(await restoreSessionKey())) {
+            return;
+        }
+
         let currentUser = await userManager.getCurrentUser();
         if (!currentUser) {
             await userManager.loadUsers();
@@ -193,9 +307,11 @@ export async function removeOldAlarms(currentUserId, prefetchedTasks = null) {
         let metaChanged = false;
 
         for (const alarm of alarms) {
+            if (alarm.name === '__vault_auto_lock__') continue;
             const task = taskMap.get(alarm.name);
             if (!task || task.iduser !== currentUserId || task.archived || task.trashed || !task.timer) {
                 await ext.alarms.clear(alarm.name);
+                await removeAlarmSchedule(alarm.name);
                 if (alarm.name in meta) {
                     delete meta[alarm.name];
                     metaChanged = true;
