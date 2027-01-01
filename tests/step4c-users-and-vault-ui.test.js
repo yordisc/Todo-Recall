@@ -158,12 +158,12 @@ describe('Step 4C · Users without default, hashed passwords, and vault UI flow'
     it('includes vault setup/unlock views, auto-lock controls, and security limits notice in templates', () => {
         expect(vaultSetupMenu).toContain('id="vaultSetupMenu"');
         expect(vaultSetupMenu).toContain('id="vaultMasterPassword"');
-        expect(vaultSetupMenu).toContain('no se pueden recuperar');
+        expect(vaultSetupMenu).toContain('cannot be recovered');
         expect(vaultSetupMenu).toContain('malware');
 
         expect(vaultUnlockMenu).toContain('id="vaultUnlockMenu"');
         expect(vaultUnlockMenu).toContain('id="vaultUnlockPassword"');
-        expect(vaultUnlockMenu).toContain('no se pueden recuperar');
+        expect(vaultUnlockMenu).toContain('cannot be recovered');
 
         expect(optionsMenu).toContain('id="autoLockMinutesInput"');
         expect(optionsMenu).toContain('id="lockVaultBtn"');

@@ -16,8 +16,8 @@ const registerUserMenu = `
         <input type="password" id="registerPasswordConfirm" placeholder="Confirm Password" translate="confirmPasswordPlaceholder">
     </div>
     <div id="buttonsContainer">
-        <button id="backRegisterBtn" translate="backBtn">Back</button>
-        <button id="registerBtn" translate="registerBtn">Register</button>
+        <button id="backRegisterBtn" translate="backBtn" translate-title="helpBackBtn" title="Go back without saving changes.">Back</button>
+        <button id="registerBtn" translate="registerBtn" translate-title="helpRegisterBtn" title="Create a local user profile.">Register</button>
     </div>
 </div>
 `;
@@ -34,8 +34,8 @@ const loginUserMenu = `
         <input type="password" id="loginPasswordInput" placeholder="Password" translate="passwordPlaceholder">
     </div>
     <div id="buttonsContainer">
-        <button id="backLoginBtn" translate="backBtn">Back</button>
-        <button id="loginBtn" translate="login">Login</button>
+        <button id="backLoginBtn" translate="backBtn" translate-title="helpBackBtn" title="Go back without saving changes.">Back</button>
+        <button id="loginBtn" translate="login" translate-title="helpLoginBtn" title="Sign in to your local user profile.">Login</button>
     </div>
 </div>
 `;
@@ -57,8 +57,8 @@ const profileUserMenu = `
             <div id="buttonsContainerUserSession"></div>
         </div>
         <div id="buttonsContainer">
-            <button id="backProfileBtn" translate="backBtn">Back</button>
-            <button id="resetDefaultBtn" translate="resetDefaultBtn">Reset to Default</button>
+            <button id="backProfileBtn" translate="backBtn" translate-title="helpBackBtn" title="Go back without saving changes.">Back</button>
+            <button id="resetDefaultBtn" translate="resetDefaultBtn" translate-title="helpResetDefaultBtn" title="Reset language and menu color to defaults.">Reset to Default</button>
     </div>
 </div>
 `;
@@ -68,49 +68,48 @@ const passwordUserMenu = `
         <h1 class="menu-title" translate="passwordProtectedTaskTitle">Password Protected Task</h1>
         <input type="password" id="inputPasswordUser" placeholder="Enter Password" translate="inputPassword">
         <div id="buttonsContainer">
-            <button id="confirmPassworUserdBtn" translate="confirmPasswordBtn">Confirm</button>
+            <button id="confirmPassworUserdBtn" translate="confirmPasswordBtn" translate-title="helpConfirmPasswordBtn" title="Verify password and continue.">Confirm</button>
         </div>
         <div id="buttonsContainer">
-            <button id="backUserPassword" translate="backBtn">Back</button>
+            <button id="backUserPassword" translate="backBtn" translate-title="helpBackBtn" title="Go back without saving changes.">Back</button>
         </div>
     </div>
 `;
 
 const vaultSetupMenu = `
 <div id="vaultSetupMenu" class="view default">
-    <h1 class="menu-title">Configurar bóveda</h1>
-    <p class="security-limits-note">
-        Crea una contraseña maestra para cifrar tus tareas localmente.
-        Si la olvidas, tus datos no se pueden recuperar. El cifrado no protege frente a un equipo con malware mientras la extensión está desbloqueada.
+    <h1 class="menu-title" translate="vaultSetupTitle">Set Up Vault</h1>
+    <p class="security-limits-note" translate="securityLimitsNote">
+        If you forget your master password, your data cannot be recovered. Local encryption does not protect against malware while the extension is unlocked.
     </p>
     <div>
-        <label for="vaultMasterPassword">Contraseña maestra:</label>
-        <input type="password" id="vaultMasterPassword" placeholder="Mínimo 8 caracteres">
+        <label for="vaultMasterPassword" translate="vaultMasterPasswordLabel">Master password:</label>
+        <input type="password" id="vaultMasterPassword" translate="vaultMasterPasswordPlaceholder" placeholder="At least 8 characters">
     </div>
     <div>
-        <label for="vaultMasterPasswordConfirm">Confirmar contraseña:</label>
-        <input type="password" id="vaultMasterPasswordConfirm" placeholder="Repite la contraseña">
+        <label for="vaultMasterPasswordConfirm" translate="vaultMasterPasswordConfirmLabel">Confirm password:</label>
+        <input type="password" id="vaultMasterPasswordConfirm" translate="vaultMasterPasswordConfirmPlaceholder" placeholder="Repeat password">
     </div>
     <p id="vaultSetupError" class="error-message" role="alert"></p>
     <div id="buttonsContainer">
-        <button id="vaultSetupBtn">Crear bóveda</button>
+        <button id="vaultSetupBtn" translate="vaultSetupBtn">Create Vault</button>
     </div>
 </div>
 `;
 
 const vaultUnlockMenu = `
 <div id="vaultUnlockMenu" class="view default">
-    <h1 class="menu-title">Desbloquear bóveda</h1>
-    <p class="security-limits-note">
-        Introduce tu contraseña maestra. Si la olvidas, los datos cifrados no se pueden recuperar.
+    <h1 class="menu-title" translate="vaultUnlockTitle">Unlock Vault</h1>
+    <p class="security-limits-note" translate="vaultUnlockNote">
+        Enter your master password. If you forget it, encrypted data cannot be recovered.
     </p>
     <div>
-        <label for="vaultUnlockPassword">Contraseña maestra:</label>
-        <input type="password" id="vaultUnlockPassword" placeholder="Contraseña maestra">
+        <label for="vaultUnlockPassword" translate="vaultMasterPasswordLabel">Master password:</label>
+        <input type="password" id="vaultUnlockPassword" translate="passwordPlaceholder" placeholder="Password">
     </div>
     <p id="vaultUnlockError" class="error-message" role="alert"></p>
     <div id="buttonsContainer">
-        <button id="vaultUnlockBtn">Desbloquear</button>
+        <button id="vaultUnlockBtn" translate="vaultUnlockBtn">Unlock</button>
     </div>
 </div>
 `;

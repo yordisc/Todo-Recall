@@ -23,11 +23,10 @@ function getTranslation(key) {
     return translations[key] || key;
 }
 
-// Function to create and populate the language select dropdown
 function createLanguageSelect(translations) {
     const languageSelect = document.getElementById('languageSelect');
     if (languageSelect) {
-        languageSelect.innerHTML = ''; // Clear existing options
+        languageSelect.replaceChildren();
 
         languages.forEach(lang => {
             const option = document.createElement('option');
@@ -47,7 +46,7 @@ async function loadLanguage(language) {
     language = language.replace(/['"]+/g, '');
 
     try {
-        const response = await fetch(`../../locales/${language}.json`);
+        const response = await fetch(`./locales/${language}.json`);
         if (!response.ok) {
             throw new Error(`HTTP error! status: ${response.status}`);
         }
@@ -60,7 +59,9 @@ async function loadLanguage(language) {
             languageSelect.value = language;
         }
 
-        await userManager.updateUserLanguage(language);
+        if (currentUser) {
+            await userManager.updateUserLanguage(language);
+        }
 
         observeDOMChanges(data);
     } catch (error) {
@@ -105,16 +106,20 @@ function updateOptionsTranslations(selectId, translations) {
 
 // Function to update placeholders
 function updatePlaceholders(translations) {
-    // Example placeholders for tasks (assuming these elements exist)
     const placeholders = {
         'taskTitle': 'titlePlaceholder',
         'taskDesc': 'description',
         'taskUrl': 'urlPlaceholder',
-        'taskPassword': 'passwordPlaceholder'
+        'taskPassword': 'passwordPlaceholder',
+        'vaultMasterPassword': 'vaultMasterPasswordPlaceholder',
+        'vaultMasterPasswordConfirm': 'vaultMasterPasswordConfirmPlaceholder',
+        'vaultUnlockPassword': 'passwordPlaceholder'
     };
     for (const [id, key] of Object.entries(placeholders)) {
         const element = document.getElementById(id);
-        if (element) element.placeholder = getTranslation(key);
+        if (element && translations[key]) {
+            element.placeholder = translations[key];
+        }
     }
 }
 
@@ -137,6 +142,16 @@ function translateElement(element, translationKey, translations) {
     }
 }
 
+function translateTitleAttribute(element, titleKey, translations) {
+    const text = translations[titleKey];
+    if (!text) return;
+    element.setAttribute('title', text);
+    const tag = element.tagName.toLowerCase();
+    if (tag === 'button' || tag === 'input' || tag === 'select' || tag === 'textarea') {
+        element.setAttribute('aria-label', text);
+    }
+}
+
 // Function to translate options in a select element
 function translateSelectOptions(selectElement, translations) {
     selectElement.querySelectorAll('option').forEach(option => {
@@ -149,12 +164,18 @@ function translateSelectOptions(selectElement, translations) {
 
 // Function to translate all children of an element
 function translateChildren(parent, translations) {
+    if (parent.nodeType === Node.ELEMENT_NODE) {
+        const selfTranslateKey = parent.getAttribute('translate');
+        if (selfTranslateKey) {
+            translateElement(parent, selfTranslateKey, translations);
+        }
+        const selfTitleKey = parent.getAttribute('translate-title');
+        if (selfTitleKey) {
+            translateTitleAttribute(parent, selfTitleKey, translations);
+        }
+    }
     parent.childNodes.forEach(child => {
         if (child.nodeType === Node.ELEMENT_NODE) {
-            const translationKey = child.getAttribute('translate');
-            if (translationKey) {
-                translateElement(child, translationKey, translations);
-            }
             translateChildren(child, translations);
         }
     });

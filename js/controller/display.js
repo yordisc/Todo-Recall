@@ -24,6 +24,13 @@ export function createTaskItem(task, actions = []) {
         button.className = 'task-action-btn';
         button.dataset.action = label;
         button.textContent = getTranslation(label);
+        const helpKey = `help${label.charAt(0).toUpperCase()}${label.slice(1)}`;
+        const helpText = getTranslation(helpKey);
+        if (helpText && helpText !== helpKey && typeof button.setAttribute === 'function') {
+            button.setAttribute('title', helpText);
+            button.setAttribute('aria-label', helpText);
+            button.setAttribute('translate-title', helpKey);
+        }
         button.addEventListener('click', action);
         taskItem.appendChild(button);
     });

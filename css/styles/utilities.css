@@ -43,3 +43,11 @@ div {
 .suggestions-dropdown.is-open {
     display: block;
 }
+
+.help-hint {
+    display: block;
+    font-size: 0.78em;
+    line-height: 1.3;
+    opacity: 0.78;
+    margin: 0.15em 0 0.65em 0.1em;
+}
