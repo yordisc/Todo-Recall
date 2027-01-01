@@ -3,6 +3,19 @@
 Todos los cambios relevantes de **ToDo Recall** se documentan en este archivo.  
 El plan de trabajo paso a paso se mantiene por separado en [ROADMAP.md](ROADMAP.md).
 
+## [1.0.2] — 2027-01-01
+
+Mejoras de usabilidad, ayuda multilingüe y publicación oficial de la política de privacidad.
+
+### Añadido y mejorado
+- **Ayuda contextual en los 7 idiomas:** añadidos tooltips (`title` / `aria-label` vía `translate-title`) y ayudas en línea (`.help-hint`) en casillas de nueva/edición de tareas, controles de opciones y botones de acción (`de`, `en`, `es`, `hi`, `pt`, `ru`, `zh`), con 50 claves nuevas y paridad completa entre idiomas (`185` claves totales).
+- **Motor i18n mejorado (`js/controller/lang.js`):** soporte para `translate-title`, traducción del nodo raíz, placeholders de bóveda, `replaceChildren()` sin `innerHTML`, ruta `./locales/<idioma>.json` y protección al traducir sin usuario activo.
+- **Guías de ayuda en `help/` + enlace dinámico:** creadas las guías completas en los 7 idiomas (`help/{en,es,pt,de,zh,ru,hi}.md`) con enlaces cruzados entre sí, atajos, bóveda, Pomodoro, CSV y privacidad. Añadido enlace en **Opciones** y pantallas de bóveda que abre automáticamente la guía en el idioma activo (con fallback a `en.md`).
+- **Política de privacidad publicada en GitHub Pages:** disponible en https://yordisc.github.io/Todo-Recall/ y https://yordisc.github.io/Todo-Recall/privacy-policy.html desde `main` (`/docs`).
+- **Pruebas:** añadidas suites `tests/step9-contextual-help-i18n.test.js` y `tests/step10-help-docs-and-links.test.js` (**58/58 pruebas en verde**).
+
+---
+
 ## [1.0.1] — 2027-01-01
 
 Ajuste de empaquetado y compatibilidad multiplataforma (Chrome y Edge por defecto, más Firefox MV3).
