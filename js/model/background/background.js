@@ -10,7 +10,16 @@ const { environment, browserName } = checkIfExtensionOrWeb();
 
 console.log(`Background script is running in ${browserName} on ${environment}...`);
 
-ext.runtime.onInstalled.addListener(async () => {
+export const PRIVACY_POLICY_URL = 'https://yordisc.github.io/Todo-Recall/';
+
+ext.runtime.onInstalled.addListener(async (details) => {
+    if (details?.reason === 'install' && ext.tabs?.create) {
+        try {
+            await ext.tabs.create({ url: PRIVACY_POLICY_URL });
+        } catch (error) {
+            console.error('Error opening privacy policy page:', error);
+        }
+    }
     await setupAlarms();
 });
 
