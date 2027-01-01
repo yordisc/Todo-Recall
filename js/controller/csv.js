@@ -1,6 +1,6 @@
 // controller/csv.js
 import TaskData from '../model/data/taskdata.js';
-import taskManager, { currentUser } from '../model/init.js';
+import taskManager, { currentUser, storageTodoRecall, userManager } from '../model/init.js';
 import { generateTaskId } from '../model/extension/idgen.js';
 import { passwordExport } from './password.js';
 import { reloadDOM } from '../model/extension/reload.js';
@@ -285,6 +285,54 @@ function importCsv() {
     });
 
     input.click();
+}
+
+export const DEFAULT_CSV_PATH = './Import%20me.csv';
+export const DEFAULT_CSV_SEEDED_KEY = 'defaultCsvSeeded';
+
+export async function seedDefaultTasksFromCsv({
+    csvUrl = DEFAULT_CSV_PATH,
+    fetchFn = globalThis.fetch,
+    parser = globalThis.Papa,
+} = {}) {
+    const alreadySeeded = await storageTodoRecall.getItem(DEFAULT_CSV_SEEDED_KEY);
+    if (alreadySeeded) {
+        return 0;
+    }
+
+    const activeUser = await userManager.getCurrentUser();
+    if (!activeUser) {
+        return 0;
+    }
+
+    if (typeof fetchFn !== 'function') {
+        throw new Error('Fetch API is not available to load default CSV tasks.');
+    }
+
+    const response = await fetchFn(csvUrl);
+    if (!response || !response.ok) {
+        throw new Error(`Failed to load default CSV (${response?.status ?? 'unknown'}).`);
+    }
+
+    const text = await response.text();
+    const { tasks = [], archivedTasks = [], trashTasks = [] } = await taskManager.getAllTasks();
+    const existingIds = new Set(
+        [...tasks, ...archivedTasks, ...trashTasks].map((task) => task.id)
+    );
+
+    const tasksFromCsv = parseTasksCsv(text, {
+        existingIds,
+        userId: activeUser.id,
+        parser,
+    });
+
+    for (const taskData of tasksFromCsv) {
+        const newTask = new TaskData(taskData);
+        await taskManager.addTask(newTask);
+    }
+
+    await storageTodoRecall.setItem(DEFAULT_CSV_SEEDED_KEY, true);
+    return tasksFromCsv.length;
 }
 
 function importExportListener() {

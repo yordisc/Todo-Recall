@@ -54,9 +54,19 @@ async function registerUser() {
     const username = registerUsername.value.trim();
     const password = registerPasswordConfirm.value.trim();
 
+    const isFirstUser = userManager.users.length === 0;
+
     try {
         await userManager.createUser(username, password);
         await userManager.login(username, password);
+        if (isFirstUser) {
+            try {
+                const { seedDefaultTasksFromCsv } = await import('../csv.js');
+                await seedDefaultTasksFromCsv();
+            } catch (seedError) {
+                console.error('Error seeding default CSV tasks:', seedError.message);
+            }
+        }
         reload();
     } catch (error) {
         console.error('Error registering the user:', error.message);

@@ -30,12 +30,13 @@ const zipName = isFirefox
     : `todo-recall-v${version}.zip`;
 const zipPath = join(distDir, zipName);
 
-// Strict allowlist for store packages (excludes GIFs, icon.py, CSV sample, tests, node_modules, docs)
+// Strict allowlist for store packages (excludes GIFs, icon.py, tests, node_modules, docs)
 const INCLUDE_PATHS = [
     'background.html',
     'css',
     'js',
     'locales',
+    'Import me.csv',
     'src/icon16.png',
     'src/icon48.png',
     'src/icon128.png',
