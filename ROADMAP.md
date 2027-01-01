@@ -74,7 +74,7 @@ Plan de acción basado en `plan-todo-recall.md`, separado de `readme.md` / `read
 
 ## Paso 7 · Empaquetado y publicación v1.0 (sin anuncios)
 - [x] Script de build/ZIP que incluya solo los archivos de la extensión (`scripts/build-zip.mjs`, `npm run build:zip` → `dist/todo-recall-v1.0.0.zip`, 85 KB).
-- [ ] Publicar política de privacidad en GitHub Pages o Netlify (archivos listos en `PRIVACY.md` y `docs/privacy-policy.html`).
+- [x] Publicar política de privacidad en GitHub Pages: https://yordisc.github.io/Todo-Recall/ (y https://yordisc.github.io/Todo-Recall/privacy-policy.html, desde `main` `/docs`).
 - [ ] Preparar capturas y enviar ficha ES/EN + justificación de permisos (textos listos en `docs/store-listing.md`, `src/icon128.png` verificado 128×128).
 - [ ] Registrar cuenta en Chrome Web Store (5 USD) y enviar v1.0.
 

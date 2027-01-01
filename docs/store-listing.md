@@ -55,7 +55,7 @@ Important note: forgotten master passwords cannot be recovered, and local encryp
 ## Checklist de envío a Chrome Web Store
 - [ ] Verificar icono de tienda (`128×128` PNG — usar `src/icon128.png` o exportar versión de mayor detalle si se desea).
 - [ ] Preparar 2–5 capturas de pantalla (`1280×800` o `640×400`): pantalla de bóveda, menú principal, edición con Pomodoro/alarma, opciones y vista de tarea.
-- [ ] Publicar `docs/privacy-policy.html` en GitHub Pages o Netlify y pegar la URL pública en la ficha.
+- [x] Publicar `docs/privacy-policy.html` en GitHub Pages: https://yordisc.github.io/Todo-Recall/ (también disponible en https://yordisc.github.io/Todo-Recall/privacy-policy.html).
 - [ ] Registrar cuenta de desarrollador en Chrome Web Store (pago único de 5 USD).
 - [ ] Ejecutar `npm run build:zip` y subir `dist/todo-recall-v1.0.0.zip`.
 - [ ] Declarar en **Privacy practices** que la versión 1.0.0 no recopila ni transmite datos de usuario (Single purpose: *Gestión local y cifrada de tareas y recordatorios*).
