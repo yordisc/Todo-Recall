@@ -3,7 +3,7 @@
 Plan de acción basado en `plan-todo-recall.md`, separado de `readme.md` / `readme_es.md` para seguimiento continuo del desarrollo.
 
 - **Versión original archivada:** `v0.1.0` — commit `12c2936`, rama `release/v0.1.0`, tag `v0.1.0`, paquete `todo-recall-v0.1.0.zip` en GitHub Releases y documentación en [`docs/releases/v0.1.0.md`](docs/releases/v0.1.0.md).
-- **Versión actual:** `v1.0.0` — integrada en `main`, tag `v1.0.0` y resumen completo en [`CHANGELOG.md`](CHANGELOG.md).
+- **Versión actual:** `v1.0.1` — integrada en `main`, tag `v1.0.1` (paquetes Chrome/Edge y Firefox) y resumen completo en [`CHANGELOG.md`](CHANGELOG.md).
 
 ## Decisiones resueltas
 - [x] Soporte multiplataforma: `manifest.json` raíz (predeterminado) es MV3 para **Google Chrome y Microsoft Edge** (`service_worker`, `npm run build:zip`), y `manifest/firefox/manifest.json` quedó actualizado a MV3 `v1.0.0` (`scripts` + `browser_specific_settings.gecko`, `npm run build:firefox`). `npm run build:all` genera ambos paquetes.

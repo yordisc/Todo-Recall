@@ -3,6 +3,20 @@
 Todos los cambios relevantes de **ToDo Recall** se documentan en este archivo.  
 El plan de trabajo paso a paso se mantiene por separado en [ROADMAP.md](ROADMAP.md).
 
+## [1.0.1] — 2027-01-01
+
+Ajuste de empaquetado y compatibilidad multiplataforma (Chrome y Edge por defecto, más Firefox MV3).
+
+### Corregido y mejorado
+- **Empaquetado plano para tiendas y carga descomprimida:** `scripts/build-zip.mjs` ahora genera ZIPs con compresión `ZIP_DEFLATED`, **sin entradas de directorio vacías** y con **`manifest.json` garantizado como primera entrada en la raíz**, además de las carpetas listas para cargar descomprimidas (`dist/unpacked/` para Chrome/Edge y `dist/unpacked-firefox/` para Firefox).
+- **Chrome y Edge como predeterminados:** `manifest.json` raíz y `manifest/chrome/manifest.json` mantienen MV3 con `background.service_worker` (sin `background.scripts`, que la tienda de Edge rechaza).
+- **Firefox MV3 `v1.0.1`:** `manifest/firefox/manifest.json` actualizado desde MV2 `v0.1.0` a MV3 (`background.scripts` con `type: "module"`, permisos mínimos, `bookmarks` opcional, CSP endurecida, `commands` y `browser_specific_settings.gecko` con `strict_min_version: "115.0"`).
+- **Notificaciones multiplataforma:** fallback automático sin `buttons` en `js/model/background/notification.js` para navegadores que no soportan botones en notificaciones.
+- **Scripts de build:** añadidos `npm run build:firefox` y `npm run build:all` junto a `npm run build:zip`.
+- **Documentación de instalación:** aclarado en `VERIFICATION.md` que en Chrome/Edge debe cargarse la carpeta descomprimida que contiene directamente `manifest.json` (`dist/unpacked/`), no el `.zip` ni la carpeta envolvente del *Source code* de GitHub.
+
+---
+
 ## [1.0.0] — 2027-01-01
 
 Versión refactorizada, segura y lista para preparación y envío a Chrome Web Store (sin anuncios).
