@@ -1,6 +1,9 @@
 # Roadmap · ToDo Recall v1.0+
 
-Plan de acción basado en `plan-todo-recall.md` y adaptado a la rama `feat/v1-improved` para avanzar paso a paso.
+Plan de acción basado en `plan-todo-recall.md`, separado de `readme.md` / `readme_es.md` para seguimiento continuo del desarrollo.
+
+- **Versión original archivada:** `v0.1.0` — commit `12c2936`, rama `release/v0.1.0`, tag `v0.1.0`, paquete `todo-recall-v0.1.0.zip` en GitHub Releases y documentación en [`docs/releases/v0.1.0.md`](docs/releases/v0.1.0.md).
+- **Versión actual:** `v1.0.0` — integrada en `main`, tag `v1.0.0` y resumen completo en [`CHANGELOG.md`](CHANGELOG.md).
 
 ## Decisiones pendientes
 - [ ] Definir si se mantiene soporte para Firefox (`manifest/firefox/manifest.json`, actualmente MV2) o si v1.0 se enfoca solo en Chrome MV3.
