@@ -20,6 +20,49 @@
     --black-text-color: #ffffff;
     --menu-bg-color: #ffffff;
     --menu-text-color: #333333;
+    --page-bg-color: #f4f4f4;
+    --title-color: #a51c30;
+    --input-bg-color: #ffffff;
+    --input-border-color: #cccccc;
+    --shadow-color: rgba(0, 0, 0, 0.2);
+}
+
+:root[data-theme="dark"] {
+    --menu-bg-color: #1e2028;
+    --menu-text-color: #eceff4;
+    --page-bg-color: #13151a;
+    --title-color: #ff7a8a;
+    --input-bg-color: #2a2d38;
+    --input-border-color: #43495a;
+    --shadow-color: rgba(0, 0, 0, 0.55);
+}
+
+:root[data-theme="dark"] input,
+:root[data-theme="dark"] textarea,
+:root[data-theme="dark"] select {
+    background-color: var(--input-bg-color);
+    color: var(--menu-text-color);
+    border-color: var(--input-border-color);
+}
+
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+        --menu-bg-color: #1e2028;
+        --menu-text-color: #eceff4;
+        --page-bg-color: #13151a;
+        --title-color: #ff7a8a;
+        --input-bg-color: #2a2d38;
+        --input-border-color: #43495a;
+        --shadow-color: rgba(0, 0, 0, 0.55);
+    }
+
+    :root:not([data-theme="light"]) input,
+    :root:not([data-theme="light"]) textarea,
+    :root:not([data-theme="light"]) select {
+        background-color: var(--input-bg-color);
+        color: var(--menu-text-color);
+        border-color: var(--input-border-color);
+    }
 }
 
 .task-color-default {

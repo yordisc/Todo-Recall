@@ -2,7 +2,7 @@
 
 import { checkIfExtensionOrWeb } from '../extension/extOrWeb.js';
 import { userManager } from '../init.js';
-import { setupAlarms, removeOldAlarms, handleAlarm } from './alarm.js';
+import { setupAlarms, removeOldAlarms, handleAlarm, handleNotificationButtonClick } from './alarm.js';
 import { isAutoLockAlarm, lockVault, clearAutoLockAlarm } from '../storage/encrypt/session.js';
 
 const ext = typeof globalThis.chrome !== 'undefined' ? globalThis.chrome : globalThis.browser;
@@ -46,3 +46,19 @@ ext.alarms.onAlarm.addListener(async (alarm) => {
     }
     await handleAlarm(alarm);
 });
+
+if (ext.notifications?.onButtonClicked?.addListener) {
+    ext.notifications.onButtonClicked.addListener(handleNotificationButtonClick);
+}
+
+if (ext.commands?.onCommand?.addListener) {
+    ext.commands.onCommand.addListener(async (command) => {
+        if (command === 'quick-task-from-tab') {
+            ext.storage?.local?.set?.({ quickTaskPending: true }, () => {
+                if (ext.action?.openPopup) {
+                    Promise.resolve(ext.action.openPopup()).catch(() => {});
+                }
+            });
+        }
+    });
+}

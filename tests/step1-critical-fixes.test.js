@@ -237,6 +237,7 @@ describe('Step 1 · Critical fixes', () => {
                 setupAlarms,
                 removeOldAlarms,
                 handleAlarm: vi.fn(),
+                handleNotificationButtonClick: vi.fn(),
             }));
 
             await import('../js/model/background/background.js');

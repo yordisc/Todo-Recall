@@ -11,6 +11,7 @@ import { validateListener, clearValidationErrors } from './validate/validatetask
 import { validateUserListeners } from './validate/validateuser.js';
 import { passwordListener } from './password.js';
 import { importExportListener } from './csv.js';
+import { openQuickTaskFromCurrentTab } from './quicktask.js';
 
 function initListener() {
     titleOpenListener('mainMenuTitle', 'background.html');
@@ -46,6 +47,13 @@ function mainListener() {
         document.querySelector('#editMenu h1').textContent = getTranslation('newTaskTitle');
         showMenu('editMenu');
     });
+
+    const quickTabTaskBtn = document.getElementById('quickTabTaskBtn');
+    if (quickTabTaskBtn) {
+        quickTabTaskBtn.addEventListener('click', () => {
+            openQuickTaskFromCurrentTab();
+        });
+    }
 
     archiveBtn.addEventListener('click', () => showMenu('archiveMenu'));
     trashBtn.addEventListener('click', () => showMenu('trashMenu'));

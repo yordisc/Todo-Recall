@@ -3,7 +3,12 @@
 import TaskData from '../data/taskdata.js';
 import taskManager, { userManager } from '../init.js';
 import { destroyTask } from './destroytask.js';
-import { createNotification, createLockedNotification } from './notification.js';
+import {
+    createNotification,
+    createLockedNotification,
+    SNOOZE_MINUTES,
+    parseTaskIdFromNotificationId,
+} from './notification.js';
 import { executeTaskAction, rescheduleTask, reschedulePomodoroTask } from './managertask.js';
 import { isVaultUnlocked } from '../storage/encrypt/encrypt.js';
 import { restoreSessionKey } from '../storage/encrypt/session.js';
@@ -215,11 +220,41 @@ export async function flushPendingAlarmActions() {
     return executed;
 }
 
+export async function snoozeAlarm(taskId, minutes = SNOOZE_MINUTES) {
+    if (!taskId || typeof taskId !== 'string') {
+        throw new Error('A valid taskId is required to snooze an alarm.');
+    }
+    const snoozeMinutes = Number.isFinite(Number(minutes)) && Number(minutes) > 0
+        ? Number(minutes)
+        : SNOOZE_MINUTES;
+    const when = Date.now() + snoozeMinutes * 60 * 1000;
+    const ext = getBrowser();
+    await ext.alarms.create(taskId, { when });
+    await upsertAlarmSchedule(taskId, when);
+    return { id: taskId, when };
+}
+
+export async function handleNotificationButtonClick(notificationId, buttonIndex) {
+    if (buttonIndex !== 0) {
+        return false;
+    }
+    const taskId = parseTaskIdFromNotificationId(notificationId);
+    if (!taskId) {
+        return false;
+    }
+    await snoozeAlarm(taskId, SNOOZE_MINUTES);
+    const ext = getBrowser();
+    if (ext?.notifications?.clear) {
+        await ext.notifications.clear(notificationId);
+    }
+    return true;
+}
+
 export async function handleAlarm(alarm) {
     try {
         const unlocked = isVaultUnlocked() || await restoreSessionKey();
         if (!unlocked) {
-            await createLockedNotification();
+            await createLockedNotification(alarm.name);
             await queuePendingAlarmAction(alarm.name);
             return;
         }

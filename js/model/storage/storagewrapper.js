@@ -6,6 +6,8 @@ import { restoreSessionKey } from './encrypt/session.js';
 export const PUBLIC_METADATA_KEYS = new Set([
     'menuColor',
     'language',
+    'themeMode',
+    'quickTaskPending',
     'autoLockMinutes',
     'vaultKeyEnvelope',
     'alarmMeta',

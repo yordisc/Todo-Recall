@@ -244,9 +244,11 @@ describe('Step 4D · Verified migration, encrypted backup, and locked-vault alar
         await handleAlarm({ name: 'alarm-task-1' });
         expect(fetchTasks).not.toHaveBeenCalled();
         expect(mock.chromeMock.notifications.create).toHaveBeenCalledWith(
+            'todo-recall:alarm-task-1',
             expect.objectContaining({
                 title: 'ToDo Recall',
                 message: 'Tienes un recordatorio',
+                buttons: [{ title: 'Posponer 10 min' }],
             })
         );
         expect(mock.chromeMock.tabs.create).not.toHaveBeenCalled();

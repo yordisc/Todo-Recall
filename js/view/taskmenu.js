@@ -4,6 +4,7 @@ const mainMenu = `
     <h1 id="mainMenuTitle" class="menu-title" translate="mainMenuTitle">Main Menu</h1>
     <div id="buttonsContainer">
         <button id="searchBtn" translate="searchBtn">🔍</button>
+        <button id="quickTabTaskBtn" title="Crear tarea desde la pestaña actual (Ctrl+Shift+Y)">📎</button>
         <button id="archiveBtn" translate="archiveBtn">📂</button>
         <button id="trashBtn" translate="trashBtn">🗑️</button>
         <button id="settingsBtn" translate="settingsBtn">⚙️</button>
@@ -108,6 +109,10 @@ const optionsMenu = `
     <label for="languageSelect" translate="languageSelect">Select Language:</label>
     <select id="languageSelect" translate="languageSelect">
     </select>
+    <label for="darkModeToggle">
+        <input type="checkbox" id="darkModeToggle">
+        <span>Modo oscuro</span>
+    </label>
     <label for="autoLockMinutesInput">Bloqueo automático (minutos):</label>
     <input type="number" id="autoLockMinutesInput" min="1" max="1440" step="1" value="15">
     <div id="buttonsContainer">

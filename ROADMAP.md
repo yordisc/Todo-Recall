@@ -76,9 +76,9 @@ Plan de acción basado en `plan-todo-recall.md` y adaptado a la rama `feat/v1-im
 - [ ] Registrar cuenta en Chrome Web Store (5 USD) y enviar v1.0.
 
 ## Paso 8 · Mejoras de producto (v1.0.x)
-- [ ] Popup más amplio (~360 px) y modo oscuro.
-- [ ] Crear tarea desde la pestaña actual con un clic y atajo de teclado.
-- [ ] Posponer alarma (*snooze*) desde la notificación.
+- [x] Popup más amplio (`360 px`) y modo oscuro (`prefers-color-scheme: dark` + toggle `themeMode` en Opciones).
+- [x] Crear tarea desde la pestaña actual con un clic (`quickTabTaskBtn`) y atajo de teclado (`Ctrl+Shift+Y` / `Command+Shift+Y`).
+- [x] Posponer alarma (*snooze* de 10 min) desde la notificación (`notifications.onButtonClicked`).
 
 ## Paso 9 · Patrocinios/anuncios propios (v1.1)
 - [ ] Habilitar únicamente el dominio propio en `connect-src` de la CSP.

@@ -29,6 +29,15 @@
       "128": "src/icon128.png"
     }
   },
+  "commands": {
+    "quick-task-from-tab": {
+      "suggested_key": {
+        "default": "Ctrl+Shift+Y",
+        "mac": "Command+Shift+Y"
+      },
+      "description": "Create a task from the current tab"
+    }
+  },
   "content_security_policy": {
     "extension_pages": "default-src 'self'; script-src 'self'; object-src 'none'; base-uri 'none'; img-src 'self'; connect-src 'none';"
   }

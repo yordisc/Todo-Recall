@@ -32,8 +32,8 @@ function applyViewSettings() {
     const { environment } = checkIfExtensionOrWeb();
     const isExtension = environment === 'extension';
     const settings = isExtension
-        ? { width: '250px', maxWidth: '250px', maxHeight: '330px', height: '330px' }
-        : { width: '90%', maxWidth: '320px', maxHeight: 'auto', height: 'auto' };
+        ? { width: '360px', maxWidth: '360px', minHeight: '420px', maxHeight: '520px' }
+        : { width: '90%', maxWidth: '360px', maxHeight: 'auto', height: 'auto' };
 
     viewElements.forEach(view => Object.assign(view.style, settings));
 

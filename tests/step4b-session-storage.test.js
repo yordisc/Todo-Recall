@@ -182,6 +182,7 @@ describe('Step 4B · Session storage, auto-lock, and fail-closed StorageWrapper'
             setupAlarms: vi.fn(async () => {}),
             removeOldAlarms: vi.fn(async () => {}),
             handleAlarm,
+            handleNotificationButtonClick: vi.fn(),
         }));
         vi.doMock('../js/model/storage/encrypt/session.js', () => ({
             isAutoLockAlarm: (alarm) => alarm?.name === AUTO_LOCK_ALARM_NAME,

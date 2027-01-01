@@ -1,9 +1,24 @@
 // model/background/notification.js
 
 export const LOCKED_REMINDER_MESSAGE = 'Tienes un recordatorio';
+export const NOTIFICATION_PREFIX = 'todo-recall:';
+export const SNOOZE_MINUTES = 10;
+export const SNOOZE_BUTTON_TITLE = `Posponer ${SNOOZE_MINUTES} min`;
 
 function getBrowser() {
     return typeof globalThis.chrome !== 'undefined' ? globalThis.chrome : globalThis.browser;
+}
+
+export function buildNotificationId(taskId) {
+    return `${NOTIFICATION_PREFIX}${taskId}`;
+}
+
+export function parseTaskIdFromNotificationId(notificationId) {
+    if (typeof notificationId !== 'string' || !notificationId.startsWith(NOTIFICATION_PREFIX)) {
+        return null;
+    }
+    const taskId = notificationId.slice(NOTIFICATION_PREFIX.length);
+    return taskId || null;
 }
 
 export async function createNotification(task) {
@@ -17,29 +32,31 @@ export async function createNotification(task) {
 
     const ext = getBrowser();
     try {
-        await ext.notifications.create({
+        await ext.notifications.create(buildNotificationId(task.id), {
             type: 'basic',
             iconUrl: ext.runtime.getURL('src/icon48.png'),
             title: task.title,
-            message: task.description
+            message: task.description,
+            buttons: [{ title: SNOOZE_BUTTON_TITLE }],
         });
     } catch (error) {
         console.error(`Error creating notification: ${error.message}`);
     }
 }
 
-export async function createLockedNotification() {
+export async function createLockedNotification(taskId = 'locked') {
     if (!(await checkNotificationPermission())) {
         return;
     }
 
     const ext = getBrowser();
     try {
-        await ext.notifications.create({
+        await ext.notifications.create(buildNotificationId(taskId), {
             type: 'basic',
             iconUrl: ext.runtime.getURL('src/icon48.png'),
             title: 'ToDo Recall',
             message: LOCKED_REMINDER_MESSAGE,
+            buttons: [{ title: SNOOZE_BUTTON_TITLE }],
         });
     } catch (error) {
         console.error(`Error creating locked notification: ${error.message}`);
