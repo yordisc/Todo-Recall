@@ -181,5 +181,7 @@
     "helpTogglePasswordBtn": "दर्ज किया गया पासवर्ड दिखाएँ या छिपाएँ।",
     "helpConfirmPasswordBtn": "पासवर्ड जाँचें और आगे बढ़ें।",
     "helpRegisterBtn": "स्थानीय उपयोगकर्ता प्रोफ़ाइल बनाएँ।",
-    "helpLoginBtn": "अपने स्थानीय प्रोफ़ाइल में लॉग इन करें।"
+    "helpLoginBtn": "अपने स्थानीय प्रोफ़ाइल में लॉग इन करें।",
+    "helpGuideLabel": "सहायता मार्गदर्शिका",
+    "helpGuideTitle": "अपनी वर्तमान भाषा में ToDo Recall सहायता मार्गदर्शिका खोलें।"
 }

@@ -181,5 +181,7 @@
     "helpTogglePasswordBtn": "显示或隐藏输入的密码。",
     "helpConfirmPasswordBtn": "验证密码并继续。",
     "helpRegisterBtn": "创建本地用户配置文件。",
-    "helpLoginBtn": "登录本地用户配置文件。"
+    "helpLoginBtn": "登录本地用户配置文件。",
+    "helpGuideLabel": "帮助指南",
+    "helpGuideTitle": "以当前语言打开 ToDo Recall 帮助指南。"
 }

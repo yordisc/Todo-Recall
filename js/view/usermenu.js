@@ -94,6 +94,9 @@ const vaultSetupMenu = `
     <div id="buttonsContainer">
         <button id="vaultSetupBtn" translate="vaultSetupBtn">Create Vault</button>
     </div>
+    <div class="text-center">
+        <a id="vaultSetupHelpLink" data-help-link class="help-link" href="https://github.com/yordisc/Todo-Recall/blob/main/help/en.md" target="_blank" rel="noopener noreferrer" translate="helpGuideLabel" translate-title="helpGuideTitle" title="Open the ToDo Recall help guide in your current language.">Help Guide</a>
+    </div>
 </div>
 `;
 
@@ -110,6 +113,9 @@ const vaultUnlockMenu = `
     <p id="vaultUnlockError" class="error-message" role="alert"></p>
     <div id="buttonsContainer">
         <button id="vaultUnlockBtn" translate="vaultUnlockBtn">Unlock</button>
+    </div>
+    <div class="text-center">
+        <a id="vaultUnlockHelpLink" data-help-link class="help-link" href="https://github.com/yordisc/Todo-Recall/blob/main/help/en.md" target="_blank" rel="noopener noreferrer" translate="helpGuideLabel" translate-title="helpGuideTitle" title="Open the ToDo Recall help guide in your current language.">Help Guide</a>
     </div>
 </div>
 `;

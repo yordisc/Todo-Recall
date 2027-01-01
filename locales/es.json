@@ -181,5 +181,7 @@
     "helpTogglePasswordBtn": "Muestra u oculta la contraseña escrita.",
     "helpConfirmPasswordBtn": "Verifica la contraseña y continúa.",
     "helpRegisterBtn": "Crea un perfil de usuario local.",
-    "helpLoginBtn": "Inicia sesión en tu perfil de usuario local."
+    "helpLoginBtn": "Inicia sesión en tu perfil de usuario local.",
+    "helpGuideLabel": "Guía de Ayuda",
+    "helpGuideTitle": "Abre la guía de ayuda de ToDo Recall en tu idioma actual."
 }

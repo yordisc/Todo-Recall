@@ -145,6 +145,9 @@ const optionsMenu = `
         <button id="backoption" translate="backBtn" translate-title="helpBackBtn" title="Go back without saving changes.">Back</button>
     </div>
     <div class="text-center">
+        <a id="helpLink" data-help-link class="help-link" href="https://github.com/yordisc/Todo-Recall/blob/main/help/en.md" target="_blank" rel="noopener noreferrer" translate="helpGuideLabel" translate-title="helpGuideTitle" title="Open the ToDo Recall help guide in your current language.">Help Guide</a>
+    </div>
+    <div class="text-center">
         <a href="https://www.linkedin.com/in/yordiscujar/" target="_blank" rel="noopener noreferrer"><strong><em>Yordis E. Cujar M.</em></strong></a>
     </div>
 </div>

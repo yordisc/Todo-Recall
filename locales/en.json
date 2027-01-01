@@ -181,5 +181,7 @@
     "helpTogglePasswordBtn": "Show or hide the entered password.",
     "helpConfirmPasswordBtn": "Verify password and continue.",
     "helpRegisterBtn": "Create a local user profile.",
-    "helpLoginBtn": "Sign in to your local user profile."
+    "helpLoginBtn": "Sign in to your local user profile.",
+    "helpGuideLabel": "Help Guide",
+    "helpGuideTitle": "Open the ToDo Recall help guide in your current language."
 }

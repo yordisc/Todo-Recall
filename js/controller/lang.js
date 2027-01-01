@@ -12,6 +12,24 @@ const languages = [
     { value: 'hi', key: 'hindi' }
 ];
 
+const HELP_BASE_URL = 'https://github.com/yordisc/Todo-Recall/blob/main/help';
+
+function getHelpUrl(language) {
+    const clean = String(language || '').replace(/['"]+/g, '').toLowerCase();
+    const supported = languages.map(lang => lang.value);
+    const safeLang = supported.includes(clean) ? clean : 'en';
+    return `${HELP_BASE_URL}/${safeLang}.md`;
+}
+
+function updateHelpLinks(language) {
+    const url = getHelpUrl(language);
+    document.querySelectorAll('a[data-help-link]').forEach(link => {
+        link.setAttribute('href', url);
+        link.setAttribute('target', '_blank');
+        link.setAttribute('rel', 'noopener noreferrer');
+    });
+}
+
 // Helper function to capitalize the first letter of a string
 function capitalize(str) {
     return str.charAt(0).toUpperCase() + str.slice(1);
@@ -58,6 +76,8 @@ async function loadLanguage(language) {
         if (languageSelect) {
             languageSelect.value = language;
         }
+
+        updateHelpLinks(language);
 
         if (currentUser) {
             await userManager.updateUserLanguage(language);
@@ -232,4 +252,4 @@ function langListener() {
     }
 }
 
-export { initLanguage, langListener, getTranslation, resetLangDefault };
+export { initLanguage, langListener, getTranslation, resetLangDefault, getHelpUrl, updateHelpLinks };
