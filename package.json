@@ -7,7 +7,9 @@
   "scripts": {
     "test": "vitest run",
     "test:watch": "vitest",
-    "build:zip": "node scripts/build-zip.mjs"
+    "build:zip": "node scripts/build-zip.mjs",
+    "build:firefox": "node scripts/build-zip.mjs --target=firefox",
+    "build:all": "npm run build:zip && npm run build:firefox"
   },
   "dependencies": {
     "papaparse": "5.7.2"

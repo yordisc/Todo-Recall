@@ -21,6 +21,19 @@ export function parseTaskIdFromNotificationId(notificationId) {
     return taskId || null;
 }
 
+async function sendNotification(ext, notificationId, options) {
+    try {
+        await ext.notifications.create(notificationId, options);
+    } catch (error) {
+        if ('buttons' in options) {
+            const { buttons: _ignored, ...fallbackOptions } = options;
+            await ext.notifications.create(notificationId, fallbackOptions);
+            return;
+        }
+        throw error;
+    }
+}
+
 export async function createNotification(task) {
     if (!task.id || !task.title || !task.description) {
         return console.error(`Missing required properties for notification: ${task?.id || 'unknown'}`);
@@ -32,7 +45,7 @@ export async function createNotification(task) {
 
     const ext = getBrowser();
     try {
-        await ext.notifications.create(buildNotificationId(task.id), {
+        await sendNotification(ext, buildNotificationId(task.id), {
             type: 'basic',
             iconUrl: ext.runtime.getURL('src/icon48.png'),
             title: task.title,
@@ -51,7 +64,7 @@ export async function createLockedNotification(taskId = 'locked') {
 
     const ext = getBrowser();
     try {
-        await ext.notifications.create(buildNotificationId(taskId), {
+        await sendNotification(ext, buildNotificationId(taskId), {
             type: 'basic',
             iconUrl: ext.runtime.getURL('src/icon48.png'),
             title: 'ToDo Recall',

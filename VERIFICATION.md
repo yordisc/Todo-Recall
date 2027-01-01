@@ -2,10 +2,14 @@
 
 Antes de empaquetar y enviar la extensión a Chrome Web Store (Paso 7), realiza esta revisión rápida cargando la carpeta del repositorio en `chrome://extensions` con **Modo de desarrollador** activado.
 
-## 1. Instalación y configuración inicial
-- [ ] Cargar la extensión descomprimida desde la raíz del proyecto (`manifest.json` v1.0.0).
+## 1. Instalación y configuración inicial (Chrome, Edge y Firefox)
+- **Google Chrome (`chrome://extensions`) y Microsoft Edge (`edge://extensions`):**
+  - Activa **Modo de desarrollador**, pulsa **Cargar descomprimida** y selecciona la **carpeta que contiene directamente `manifest.json`** (por ejemplo `dist/unpacked/` tras ejecutar `npm run build:zip`, o la carpeta extraída de `todo-recall-v1.0.0.zip`).
+  - **Importante:** no selecciones el archivo `.zip` ni una carpeta envolvente exterior (ej. `Todo-Recall-1.0.0/Todo-Recall-1.0.0/`) porque Chrome y Edge mostrarán *“Falta el archivo de manifiesto o no se puede leer”*.
+- **Mozilla Firefox (`about:debugging#/runtime/this-firefox`):**
+  - Ejecuta `npm run build:firefox` y carga `dist/unpacked-firefox/manifest.json` (o `dist/todo-recall-v1.0.0-firefox.zip`) como complemento temporal.
 - [ ] Confirmar que no aparecen errores ni advertencias en la consola del service worker ni del popup.
-- [ ] Confirmar que Chrome solo pide los permisos: `notifications`, `alarms`, `tabs` y `storage` (no debe pedir acceso a todos los sitios ni `bookmarks` al instalar).
+- [ ] Confirmar que Chrome/Edge solo pide los permisos: `notifications`, `alarms`, `tabs` y `storage` (no debe pedir acceso a todos los sitios ni `bookmarks` al instalar).
 - [ ] Comprobar que se abre **Configurar bóveda** con el aviso de límites de seguridad.
 - [ ] Crear una contraseña maestra (≥ 8 caracteres) y registrar un perfil de usuario (comprobar que no existe ni permite crear `default`).
 

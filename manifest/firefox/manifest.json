@@ -1,25 +1,29 @@
 {
-  "manifest_version": 2,
+  "manifest_version": 3,
   "name": "ToDo Recall",
-  "version": "0.1.0",
-  "description": "A task management extension to manage and retrieve tasks made as a final project for CS50x by Yordis Cujar.",
+  "version": "1.0.0",
+  "description": "Manage tasks, reminders, Pomodoro timers, and tab actions privately with local encryption.",
   "icons": {
     "16": "src/icon16.png",
     "48": "src/icon48.png",
     "128": "src/icon128.png"
   },
   "permissions": [
-    "bookmarks",
     "notifications",
     "alarms",
     "tabs",
-    "activeTab",
     "storage"
   ],
+  "optional_permissions": [
+    "bookmarks"
+  ],
   "background": {
-    "scripts": ["js/model/background/background.js"]
+    "scripts": [
+      "js/model/background/background.js"
+    ],
+    "type": "module"
   },
-  "browser_action": {
+  "action": {
     "default_popup": "background.html",
     "default_icon": {
       "16": "src/icon16.png",
@@ -27,17 +31,22 @@
       "128": "src/icon128.png"
     }
   },
-  "content_scripts": [
-    {
-      "matches": ["<all_urls>"],
-      "css": ["css/styles/color.css"]
+  "commands": {
+    "quick-task-from-tab": {
+      "suggested_key": {
+        "default": "Ctrl+Shift+Y",
+        "mac": "Command+Shift+Y"
+      },
+      "description": "Create a task from the current tab"
     }
-  ],
-  "content_security_policy": "script-src 'self'; object-src 'self';",
-  "applications": {
+  },
+  "content_security_policy": {
+    "extension_pages": "default-src 'self'; script-src 'self'; object-src 'none'; base-uri 'none'; img-src 'self'; connect-src 'none';"
+  },
+  "browser_specific_settings": {
     "gecko": {
-      "id": "todorecall@cs50x",
-      "strict_min_version": "91.0"
+      "id": "todorecall@yordisc.github.io",
+      "strict_min_version": "115.0"
     }
   }
 }

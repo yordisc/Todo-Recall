@@ -1,4 +1,4 @@
-import { cpSync, existsSync, mkdirSync, readFileSync, rmSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -6,16 +6,32 @@ import { fileURLToPath } from 'node:url';
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const rootDir = resolve(__dirname, '..');
 const distDir = join(rootDir, 'dist');
-const unpackedDir = join(distDir, 'unpacked');
 
-const manifest = JSON.parse(readFileSync(join(rootDir, 'manifest.json'), 'utf8'));
+const args = process.argv.slice(2);
+const targetArg = args.find((arg) => arg.startsWith('--target='));
+const target = targetArg ? targetArg.split('=')[1].toLowerCase() : 'chrome';
+
+if (!['chrome', 'edge', 'firefox'].includes(target)) {
+    throw new Error(`Unsupported target "${target}". Use chrome, edge, or firefox.`);
+}
+
+const isFirefox = target === 'firefox';
+const manifestSourcePath = isFirefox
+    ? join(rootDir, 'manifest', 'firefox', 'manifest.json')
+    : join(rootDir, 'manifest.json');
+
+const manifestRaw = readFileSync(manifestSourcePath, 'utf8');
+const manifest = JSON.parse(manifestRaw);
 const version = manifest.version || '1.0.0';
-const zipName = `todo-recall-v${version}.zip`;
+
+const unpackedDir = join(distDir, isFirefox ? 'unpacked-firefox' : 'unpacked');
+const zipName = isFirefox
+    ? `todo-recall-v${version}-firefox.zip`
+    : `todo-recall-v${version}.zip`;
 const zipPath = join(distDir, zipName);
 
-// Strict allowlist for Chrome Web Store package (excludes GIFs, icon.py, CSV sample, tests, node_modules, docs)
+// Strict allowlist for store packages (excludes GIFs, icon.py, CSV sample, tests, node_modules, docs)
 const INCLUDE_PATHS = [
-    'manifest.json',
     'background.html',
     'css',
     'js',
@@ -29,6 +45,9 @@ rmSync(unpackedDir, { recursive: true, force: true });
 rmSync(zipPath, { force: true });
 mkdirSync(unpackedDir, { recursive: true });
 
+// Place validated manifest.json at the exact root of the package
+writeFileSync(join(unpackedDir, 'manifest.json'), `${JSON.stringify(manifest, null, 2)}\n`, 'utf8');
+
 for (const relPath of INCLUDE_PATHS) {
     const src = join(rootDir, relPath);
     if (!existsSync(src)) {
@@ -39,28 +58,35 @@ for (const relPath of INCLUDE_PATHS) {
     cpSync(src, dest, { recursive: true });
 }
 
-try {
-    execFileSync('zip', ['-r', '-q', zipPath, '.'], { cwd: unpackedDir, stdio: 'inherit' });
-} catch {
-    // Fallback to Python stdlib zipfile if `zip` CLI is unavailable
-    execFileSync(
-        'python3',
-        [
-            '-c',
-            `
+// Create a clean, flat-root, deflate-compressed ZIP with manifest.json FIRST and NO empty directory entries
+execFileSync(
+    'python3',
+    [
+        '-c',
+        `
 import os, sys, zipfile
 src, out = sys.argv[1], sys.argv[2]
-with zipfile.ZipFile(out, 'w', zipfile.ZIP_DEFLATED) as zf:
-    for dirpath, _, filenames in os.walk(src):
-        for fname in filenames:
-            full = os.path.join(dirpath, fname)
-            zf.write(full, os.path.relpath(full, src))
+files = []
+for dirpath, _, filenames in os.walk(src):
+    for fname in filenames:
+        full = os.path.join(dirpath, fname)
+        rel = os.path.relpath(full, src).replace(os.sep, '/')
+        files.append((rel, full))
+files.sort(key=lambda item: (0 if item[0] == 'manifest.json' else 1, item[0]))
+with zipfile.ZipFile(out, 'w', compression=zipfile.ZIP_DEFLATED, compresslevel=9) as zf:
+    for rel, full in files:
+        zf.write(full, rel)
+with zipfile.ZipFile(out, 'r') as zf:
+    names = zf.namelist()
+    assert names[0] == 'manifest.json', f'Expected manifest.json first, got {names[0]}'
+    assert all(not n.endswith('/') for n in names), 'ZIP must not contain empty directory entries'
+    print(f'Verified {len(names)} files with manifest.json at root first.')
 `,
-            unpackedDir,
-            zipPath,
-        ],
-        { stdio: 'inherit' }
-    );
-}
+        unpackedDir,
+        zipPath,
+    ],
+    { stdio: 'inherit' }
+);
 
-console.log(`Built ${zipPath}`);
+console.log(`Built ${zipPath} (target: ${isFirefox ? 'firefox' : 'chrome/edge'})`);
+console.log(`Unpacked folder ready to load: ${unpackedDir}`);

@@ -32,6 +32,22 @@ describe('Step 5 · Minimal permissions, hardened CSP, and inline style cleanup'
         expect(csp).toContain("base-uri 'none'");
         expect(csp).toContain("img-src 'self'");
         expect(csp).toContain("connect-src 'none'");
+
+        // Chrome and Edge default manifest MUST use service_worker without scripts (Edge store requirement)
+        expect(rootManifest.background.service_worker).toBe('js/model/background/background.js');
+        expect(rootManifest.background.type).toBe('module');
+        expect(rootManifest.background.scripts).toBeUndefined();
+
+        // Firefox manifest must stay synced on MV3 v1.0.0 with scripts + gecko settings
+        const firefoxManifest = JSON.parse(readFileSync(resolve(root, 'manifest/firefox/manifest.json'), 'utf8'));
+        expect(firefoxManifest.manifest_version).toBe(3);
+        expect(firefoxManifest.version).toBe('1.0.0');
+        expect(firefoxManifest.permissions.sort()).toEqual(['alarms', 'notifications', 'storage', 'tabs']);
+        expect(firefoxManifest.optional_permissions).toEqual(['bookmarks']);
+        expect(firefoxManifest.content_security_policy.extension_pages).toBe(csp);
+        expect(firefoxManifest.background.scripts).toEqual(['js/model/background/background.js']);
+        expect(firefoxManifest.background.type).toBe('module');
+        expect(firefoxManifest.browser_specific_settings.gecko.strict_min_version).toBe('115.0');
     });
 
     it('removes tab color injection code and scripting references', () => {
