@@ -1,5 +1,4 @@
 // model/data/userdata.js
-import { addTaskStatsUser, destroyTaskStatsUser, storageResetStatsUser, updateStatsUser } from '../init.js';
 
 export default class UserData {
     constructor({
@@ -32,21 +31,21 @@ export default class UserData {
     }
 
     addTaskStats() {
-        addTaskStatsUser();
+        import('../init.js').then((m) => m.addTaskStatsUser());
         this.updateStats();
     }
 
     destroyTaskStats() {
-        destroyTaskStatsUser();
+        import('../init.js').then((m) => m.destroyTaskStatsUser());
         this.updateStats();
     }
 
     storageResetStats() {
-        storageResetStatsUser();
+        import('../init.js').then((m) => m.storageResetStatsUser());
     }
 
     updateStats() {
-        updateStatsUser();
+        import('../init.js').then((m) => m.updateStatsUser());
     }
 
     updateSettings(newSettings) {

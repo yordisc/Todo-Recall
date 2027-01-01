@@ -66,8 +66,8 @@ Plan de acción basado en `plan-todo-recall.md` y adaptado a la rama `feat/v1-im
 - [x] Mover estilos en línea a CSS (`js/view/taskmenu.js`, `js/controller/display.js`, `js/controller/autobookmark.js`).
 
 ## Paso 6 · Pruebas automatizadas y verificación
-- [ ] Pruebas con Vitest para cifrado, bloqueo, migración, CSV malicioso, alarmas y `destroyTask`.
-- [ ] Revisión manual en DevTools de Chrome (sin títulos, URLs ni contraseñas en claro en storage).
+- [x] Pruebas con Vitest para cifrado, bloqueo, migración, CSV malicioso, alarmas, `destroyTask` y auditoría E2E de almacenamiento (`tests/step6-e2e-security-audit.test.js` — 46/46 pruebas en verde).
+- [ ] Revisión manual en DevTools de Chrome siguiendo `VERIFICATION.md` (sin títulos, URLs ni contraseñas en claro en storage).
 
 ## Paso 7 · Empaquetado y publicación v1.0 (sin anuncios)
 - [ ] Script de build/ZIP que incluya solo los archivos de la extensión.
