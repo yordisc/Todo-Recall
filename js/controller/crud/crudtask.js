@@ -5,6 +5,7 @@ import { getTranslation } from '../lang.js';
 import { showMenu } from '../../view/showmenu.js';
 import { displayTasks } from '../display.js';
 import { updateAllMenusColor, updateMenuColor, styleTaskMenu } from '../color.js';
+import { hashPassword } from '../../model/storage/encrypt/encrypt.js';
 
 export let currentTaskId = null;
 export let currentAction = '';
@@ -37,10 +38,9 @@ function handleTaskAction(id, action) {
 async function saveTask() {
     if (!validateTask()) return;
 
-    const taskData = createTaskDataFromForm();
-
     try {
         const existingTask = await findTaskById(currentTaskId);
+        const taskData = await createTaskDataFromForm(existingTask);
 
         if (existingTask) {
             await taskManager.updateTask(existingTask.id, taskData);
@@ -57,8 +57,19 @@ async function saveTask() {
     }
 }
 
-function createTaskDataFromForm() {
+async function createTaskDataFromForm(existingTask = null) {
     const menuColor = document.getElementById('menuColor').value;
+    const rawPassword = taskPassword.value.trim();
+    let passwordHash = null;
+
+    if (addPasswordCheckbox.checked) {
+        if (rawPassword) {
+            passwordHash = await hashPassword(rawPassword);
+        } else if (existingTask?.passwordHash) {
+            passwordHash = existingTask.passwordHash;
+        }
+    }
+
     return {
         title: taskTitle.value.trim(),
         description: taskDesc.value.trim(),
@@ -67,7 +78,7 @@ function createTaskDataFromForm() {
         timer: timerInput.value,
         color: taskColor.value === 'default' ? menuColor : taskColor.value,
         pomodoro: pomodorocheck.checked,
-        password: taskPassword.value,
+        passwordHash,
         archived: false,
         trashed: false,
         destroy: selfDestruction.checked
@@ -117,8 +128,7 @@ async function editTask(id) {
             return;
         }
 
-        if (task.password) {
-            console.log("editTask - Task password protected. Showing password menu.");
+        if (task.passwordHash) {
             currentTaskId = id;
             currentAction = 'edit';
             showMenu('passwordMenu');
@@ -134,7 +144,7 @@ async function editTask(id) {
 }
 
 function populateForm(task) {
-    const { title, description, url, action, timer, pomodoro, color, password, destroy } = task;
+    const { title, description, url, action, timer, pomodoro, color, passwordHash, destroy } = task;
 
     // Assign values to form fields
     taskTitle.value = title || '';
@@ -142,7 +152,8 @@ function populateForm(task) {
     taskUrl.value = url || '';
     tabAction.value = action || 'none';
     taskColor.value = color || 'default';
-    taskPassword.value = password || '';
+    // Never prefill password input with any stored secret
+    taskPassword.value = '';
 
     if (taskColor.value === 'default') {
         taskColor.value = document.getElementById('menuColor').value;
@@ -177,7 +188,7 @@ if (timer) {
 
     configureUrl(url);
     configureTimer(timer);
-    configurePassword(password);
+    configurePassword(passwordHash);
 
     selfDestruction.checked = destroy;
     pomodorocheck.checked = pomodoro;
@@ -208,8 +219,8 @@ function configureUrl(url) {
     clearUrlBtn.classList.toggle('visible', isVisible);
 }
 
-function configurePassword(password) {
-    const isVisible = !!password;
+function configurePassword(passwordHash) {
+    const isVisible = !!passwordHash;
     addPasswordCheckbox.checked = isVisible;
     taskPassword.classList.toggle('visible', isVisible);
 }
@@ -217,7 +228,9 @@ function configurePassword(password) {
 async function trashTask(id) {
     try {
         const task = await findTaskById(id);
-        if (task?.password) {
+        if (task?.passwordHash) {
+            currentTaskId = id;
+            currentAction = 'trash';
             showMenu('passwordMenu');
             return;
         }
@@ -312,7 +325,7 @@ function viewTask(id) {
         return;
     }
 
-    if (task.password) {
+    if (task.passwordHash) {
         currentTaskId = id;
         currentAction = 'view';
         showMenu('passwordMenu');
@@ -349,7 +362,7 @@ function createLabeledParagraph(label, valueNodeOrText) {
 }
 
 function displayTaskContent(task) {
-    const { title, description, url, action, timer, color, password, destroy, pomodoro } = task;
+    const { title, description, url, action, timer, color, passwordHash, destroy, pomodoro } = task;
     const viewTaskContent = document.getElementById('viewTaskContent');
     const actionText = getActionText(action);
     const colorName = getTranslation(`${color}Color`);
@@ -400,7 +413,7 @@ function displayTaskContent(task) {
     nodes.push(createLabeledParagraph(getTranslation('timer'), timerText));
     nodes.push(createLabeledParagraph(getTranslation('color'), colorName));
 
-    if (password) {
+    if (passwordHash) {
         nodes.push(createLabeledParagraph(getTranslation('passwordProtected'), ''));
     }
 

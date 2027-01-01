@@ -2,33 +2,33 @@
 import StorageWrapper from './storage/storagewrapper.js';
 import StorageUser from './storage/storageuser.js';
 import StorageTask from './storage/storagetask.js';
+import { isVaultUnlocked } from './storage/encrypt/encrypt.js';
 import { addTaskStatsVainilla, destroyTaskStatsVainilla, storageResetStatsVainilla, updateStatsUserTask } from './data/datasync.js';
 
 let storageTodoRecall = new StorageWrapper();
 let userManager = new StorageUser(storageTodoRecall);
 let taskManager = new StorageTask(userManager, storageTodoRecall);
 
-let currentUser;
+let currentUser = null;
 
-function initialize() {
-    return new Promise(async (resolve, reject) => {
-        try {
-           await storageTodoRecall.ensureInitializedEncryption(); // encrypted
+async function initialize() {
+    try {
+        await storageTodoRecall.ensureInitializedEncryption();
 
-            await userManager.loadUsers();
-            currentUser = await userManager.getCurrentUser();
-            //console.log('Current User:', currentUser);
-
-            await taskManager.loadTasks();
-            //console.log('TaskManager initialized:', taskManager);
-
-            resolve(userManager);
-
-        } catch (error) {
-            console.error('Initialization failed:', error);
-            reject(error);
+        if (!isVaultUnlocked()) {
+            currentUser = null;
+            return { unlocked: false, userManager };
         }
-    });
+
+        await userManager.loadUsers();
+        currentUser = await userManager.getCurrentUser();
+        await taskManager.loadTasks();
+
+        return { unlocked: true, userManager };
+    } catch (error) {
+        console.error('Initialization failed:', error.message);
+        throw error;
+    }
 }
 
 export function addTaskStatsUser() {
@@ -49,4 +49,4 @@ export function updateStatsUser() {
 
 export default taskManager;
 
-export { initialize, userManager, currentUser };
+export { initialize, storageTodoRecall, userManager, currentUser };

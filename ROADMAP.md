@@ -48,9 +48,9 @@ Plan de acción basado en `plan-todo-recall.md` y adaptado a la rama `feat/v1-im
 - [x] Actualizar `js/model/storage/storagewrapper.js` para usar `ensureInitializedEncryption()` y rechazar lecturas/escrituras cifradas cuando la bóveda esté bloqueada (sin caer a texto plano).
 
 ### Paso 4C · Flujo de usuarios, eliminación de `default` y contraseñas de tareas
-- [ ] Eliminar usuario/contraseña `default` en `js/model/storage/storageuser.js` y dejar de guardar/comparar contraseñas en texto plano en `userdata.js` y `password.js`.
-- [ ] Integrar flujo de creación/desbloqueo de bóveda y configuración de tiempo de bloqueo automático en la UI.
-- [ ] Comunicar en la UI los límites de seguridad (pérdida de contraseña maestra = datos irrecuperables; no protege frente a malware con la extensión desbloqueada).
+- [x] Eliminar usuario/contraseña `default` en `js/model/storage/storageuser.js` y dejar de guardar/comparar contraseñas en texto plano en `userdata.js` y `password.js` (y `taskdata.js`, `crudtask.js`, `cruduser.js`, `validateuser.js`, `userprofile.js`, `csv.js`).
+- [x] Integrar flujo de creación/desbloqueo de bóveda y configuración de tiempo de bloqueo automático en la UI (`js/controller/vault.js`, `usermenu.js`, `taskmenu.js`, `showmenu.js`, `model/init.js`, `controller/init.js`).
+- [x] Comunicar en la UI los límites de seguridad (pérdida de contraseña maestra = datos irrecuperables; no protege frente a malware con la extensión desbloqueada).
 
 ### Paso 4D · Migración verificada, respaldo cifrado y alarmas con bóveda bloqueada
 - [ ] Migración segura desde v0.1.0: re-cifrar, verificar lectura y solo entonces borrar `encryptionKey` y copias heredadas de `localStorage`.

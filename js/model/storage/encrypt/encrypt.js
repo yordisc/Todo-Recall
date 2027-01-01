@@ -259,6 +259,82 @@ export async function decryptWithKey(key, encryptedText) {
     }
 }
 
+function constantTimeEqual(a, b) {
+    if (a.length !== b.length) return false;
+    let diff = 0;
+    for (let i = 0; i < a.length; i++) {
+        diff |= a[i] ^ b[i];
+    }
+    return diff === 0;
+}
+
+export function isPasswordHashRecord(record) {
+    return Boolean(
+        record &&
+        typeof record === 'object' &&
+        record.version === CRYPTO_VERSION &&
+        record.kdf === KDF_NAME &&
+        Number.isInteger(record.iterations) &&
+        record.iterations >= MIN_PBKDF2_ITERATIONS &&
+        typeof record.salt === 'string' &&
+        record.salt.length > 0 &&
+        typeof record.hash === 'string' &&
+        record.hash.length > 0
+    );
+}
+
+export async function hashPassword(
+    password,
+    { iterations = DEFAULT_PBKDF2_ITERATIONS, salt = getRandomBytes(SALT_LENGTH) } = {}
+) {
+    assertValidPassword(password);
+    assertValidIterations(iterations);
+    if (!(salt instanceof Uint8Array) || salt.length < SALT_LENGTH) {
+        throw new Error(`Salt must be a Uint8Array of at least ${SALT_LENGTH} bytes.`);
+    }
+    const subtle = getSubtle();
+    const keyMaterial = await subtle.importKey(
+        'raw',
+        new TextEncoder().encode(password),
+        'PBKDF2',
+        false,
+        ['deriveBits']
+    );
+    const derivedBits = await subtle.deriveBits(
+        { name: 'PBKDF2', salt, iterations, hash: 'SHA-256' },
+        keyMaterial,
+        KEY_LENGTH
+    );
+    return {
+        version: CRYPTO_VERSION,
+        kdf: KDF_NAME,
+        iterations,
+        salt: toBase64(salt),
+        hash: toBase64(derivedBits),
+    };
+}
+
+export async function verifyPasswordHash(password, record) {
+    if (typeof password !== 'string' || password.length === 0 || !isPasswordHashRecord(record)) {
+        return false;
+    }
+    try {
+        const salt = fromBase64(record.salt);
+        const expected = fromBase64(record.hash);
+        if (salt.length < SALT_LENGTH || expected.length !== KEY_LENGTH / 8) {
+            return false;
+        }
+        const computedRecord = await hashPassword(password, {
+            iterations: record.iterations,
+            salt,
+        });
+        const actual = fromBase64(computedRecord.hash);
+        return constantTimeEqual(actual, expected);
+    } catch {
+        return false;
+    }
+}
+
 export function setActiveDataKey(key) {
     ACTIVE_DATA_KEY = key || null;
 }

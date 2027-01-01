@@ -108,13 +108,19 @@ const optionsMenu = `
     <label for="languageSelect" translate="languageSelect">Select Language:</label>
     <select id="languageSelect" translate="languageSelect">
     </select>
+    <label for="autoLockMinutesInput">Bloqueo automático (minutos):</label>
+    <input type="number" id="autoLockMinutesInput" min="1" max="1440" step="1" value="15">
     <div id="buttonsContainer">
         <button id="profileUserBtn" translate="profileUser"> profile </button>
+        <button id="lockVaultBtn">Bloquear</button>
     </div>
     <div id="buttonsContainer">
         <button id="importCsvBtn" translate="importCsvBtn">Import CSV</button>
         <button id="exportCsvBtn" translate="exportCsvBtn">Export CSV</button>
     </div>
+    <p class="security-limits-note">
+        Si olvidas tu contraseña maestra, tus datos no se pueden recuperar. El cifrado no protege frente a un equipo con malware mientras la extensión está desbloqueada.
+    </p>
     <div id="buttonsContainer">
         <button id="backoption" translate="backBtn">Back</button>
     </div>

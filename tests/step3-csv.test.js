@@ -115,7 +115,8 @@ describe('Step 3 · Safe and robust CSV with Papa Parse', () => {
         expect(tasks).toHaveLength(1);
         expect(tasks[0].id).toBe('gen-1');
         expect(tasks[0].iduser).toBe('current-u');
-        expect(tasks[0].password).toBe('');
+        expect(tasks[0].passwordHash).toBeNull();
+        expect('password' in tasks[0]).toBe(false);
         expect('extraCol' in tasks[0]).toBe(false);
     });
 

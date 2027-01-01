@@ -1,5 +1,6 @@
 // model/data/taskdata.js
 import { generateTaskId } from '../extension/idgen.js';
+import { isPasswordHashRecord } from '../storage/encrypt/encrypt.js';
 
 export default class TaskData {
     constructor({
@@ -12,16 +13,36 @@ export default class TaskData {
         timer = '',
         pomodoro = false,
         color = 'default',
-        password = '',
+        passwordHash = null,
         archived = false,
         trashed = false,
         destroy = false
     } = {}) {
-        Object.assign(this, { id, iduser, title, description, url, action, timer, pomodoro, color, password, archived, trashed, destroy });
+        Object.assign(this, {
+            id,
+            iduser,
+            title,
+            description,
+            url,
+            action,
+            timer,
+            pomodoro,
+            color,
+            // Never store plaintext task passwords on TaskData instances
+            passwordHash: isPasswordHashRecord(passwordHash) ? passwordHash : null,
+            archived,
+            trashed,
+            destroy,
+        });
     }
 
     updateDetails(details) {
-        Object.assign(this, details);
+        const sanitized = { ...details };
+        delete sanitized.password;
+        if ('passwordHash' in sanitized) {
+            sanitized.passwordHash = isPasswordHashRecord(sanitized.passwordHash) ? sanitized.passwordHash : null;
+        }
+        Object.assign(this, sanitized);
     }
 
     toJSON() {

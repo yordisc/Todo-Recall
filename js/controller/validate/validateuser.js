@@ -2,6 +2,7 @@
 import { userManager, currentUser } from '../../model/init.js';
 import { getTranslation } from '../lang.js';
 import { showError, clearError, clearValidationErrors } from './validatetask.js';
+import { verifyPasswordHash } from '../../model/storage/encrypt/encrypt.js';
 
 function validateUsernameR() {
     const username = registerUsername.value.trim();
@@ -60,13 +61,11 @@ function validatePasswordConfirmR() {
     }
 }
 
-// Function to validate the current user's password
-function validatePasswordUser() {
-    const inputPassword = document.getElementById('inputPasswordUser').value.trim();
+async function validatePasswordUser() {
     const inputPasswordUser = document.getElementById('inputPasswordUser');
+    const inputPassword = inputPasswordUser.value.trim();
 
     clearValidationErrors();
-
     clearError(inputPasswordUser);
 
     if (!inputPassword) {
@@ -74,17 +73,17 @@ function validatePasswordUser() {
         return false;
     }
 
-    if (currentUser && inputPassword === currentUser.password) {
+    if (currentUser && await verifyPasswordHash(inputPassword, currentUser.passwordHash)) {
         clearError(inputPasswordUser);
-        return true; // The password is correct
-    } else {
-        showError(inputPasswordUser, getTranslation('incorrectPassword'));
-        return false; // The password is incorrect
+        return true;
     }
+
+    showError(inputPasswordUser, getTranslation('incorrectPassword'));
+    return false;
 }
 
-function validateLogin() {
-    clearValidationErrors(); // Clean up previous errors
+async function validateLogin() {
+    clearValidationErrors();
 
     const usernameInput = document.getElementById('loginUserInput');
     const passwordInput = document.getElementById('loginPasswordInput');
@@ -102,22 +101,20 @@ function validateLogin() {
         return false;
     }
 
-    const user = userManager.users.find(user => user.username === username);
-
+    const user = userManager.users.find(u => u.username === username);
     if (!user) {
         showError(usernameInput, getTranslation('Userdoesnotexist'));
         return false;
     }
 
-    if (user.password !== password) {
+    const isValid = await verifyPasswordHash(password, user.passwordHash);
+    if (!isValid) {
         showError(passwordInput, getTranslation('incorrectPassword'));
         return false;
     }
 
-    // If all validations pass, we clear the errors and return true
     clearError(usernameInput);
     clearError(passwordInput);
-
     return true;
 }
 
@@ -134,19 +131,10 @@ function validateUserListeners() {
     const registerUsername = document.getElementById('registerUsername');
     const registerPassword = document.getElementById('registerPassword');
     const passwordConfirmInput = document.getElementById('registerPasswordConfirm');
-    const inputPasswordUser = document.getElementById('inputPasswordUser');
-
-    const loginUserInput = document.getElementById('loginUserInput');
-    const loginPasswordInput = document.getElementById('loginPasswordInput');
-
-    loginUserInput.addEventListener('input', () => validateLogin());
-    loginPasswordInput.addEventListener('input', () => validateLogin());
 
     registerUsername.addEventListener('input', () => validateUsernameR(registerUsername));
     registerPassword.addEventListener('input', () => validatePasswordR(registerPassword));
     passwordConfirmInput.addEventListener('input', () => validatePasswordConfirmR(registerPassword, passwordConfirmInput));
-
-    inputPasswordUser.addEventListener('input', () => validatePasswordUser());
 }
 
 export { validateRegister, validateLogin, validatePasswordUser, validateUserListeners };

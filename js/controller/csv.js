@@ -163,7 +163,7 @@ export function parseTasksCsv(
             pomodoro,
             color,
             destroy,
-            password: '',
+            passwordHash: null,
             archived: false,
             trashed: false,
         });
@@ -224,7 +224,7 @@ function exportCsv() {
         downloadCsv(csvString, 'tasks.csv');
     }
 
-    if (currentUser.username !== 'default') {
+    if (currentUser.passwordHash) {
         passwordExport(proceedWithExport);
     } else {
         proceedWithExport();

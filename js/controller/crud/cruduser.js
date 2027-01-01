@@ -24,9 +24,11 @@ function switchToEditUserMode() {
     title.textContent = getTranslation('editUserTitle');
 
     const registerButton = menu.querySelector('button#registerBtn');
-    registerButton.setAttribute('id', 'editUserBtn');
-    registerButton.setAttribute('translate', 'editUserBtn');
-    registerButton.textContent = getTranslation('editUserBtn');
+    if (registerButton) {
+        registerButton.setAttribute('id', 'editUserBtn');
+        registerButton.setAttribute('translate', 'editUserBtn');
+        registerButton.textContent = getTranslation('editUserBtn');
+    }
 }
 
 function resetToRegisterMode() {
@@ -34,19 +36,18 @@ function resetToRegisterMode() {
 
     const title = menu.querySelector('h1.menu-title');
     title.setAttribute('translate', 'registerTitle');
-    title.textContent = 'Register';
+    title.textContent = getTranslation('registerTitle') || 'Register';
 
     const editButton = menu.querySelector('button#editUserBtn');
-    editButton.setAttribute('id', 'registerBtn');
-    editButton.setAttribute('translate', 'registerBtn');
-    editButton.textContent = 'Register';
+    if (editButton) {
+        editButton.setAttribute('id', 'registerBtn');
+        editButton.setAttribute('translate', 'registerBtn');
+        editButton.textContent = getTranslation('registerBtn') || 'Register';
+    }
 }
 
 async function registerUser() {
-    const isRegisterValid = validateRegister();
-
-    if (!isRegisterValid) {
-        console.log('Not validated');
+    if (!validateRegister()) {
         return;
     }
 
@@ -54,30 +55,16 @@ async function registerUser() {
     const password = registerPasswordConfirm.value.trim();
 
     try {
-        console.log('Attempting to create user:', username);
         await userManager.createUser(username, password);
-        console.log('User created:', username);
-
-        console.log('Attempting to log in user:', username);
         await userManager.login(username, password);
-        console.log('User logged in:', username);
-
-        if (currentUser && currentUser.username !== 'default') {
-            console.log(`New user created and active: ${currentUser.username}`);
-        } else {
-            console.log('Error creating or activating the new user.');
-        }
+        reload();
     } catch (error) {
-        console.error('Error registering the user:', error);
+        console.error('Error registering the user:', error.message);
     }
-    reload();
 }
 
 async function loginUser() {
-    const isLoginValid = validateLogin();
-
-    if (!isLoginValid) {
-        console.log(`Not validated`);
+    if (!await validateLogin()) {
         return;
     }
 
@@ -88,7 +75,7 @@ async function loginUser() {
         await userManager.login(username, password);
         reload();
     } catch (error) {
-        console.error('Error logging in user', error);
+        console.error('Error logging in user:', error.message);
     }
 }
 
@@ -97,36 +84,36 @@ export function editUser() {
 
     if (currentUser) {
         registerUsername.value = currentUser.username;
-        registerPassword.value = currentUser.password;
+        // Never prefill password fields
+        registerPassword.value = '';
+        registerPasswordConfirm.value = '';
     } else {
         console.error('No current user loaded.');
     }
 
-    document.getElementById('editUserBtn').addEventListener('click', () => {
-        saveEditUser();
-        resetFormUser();
-    });
+    const editBtn = document.getElementById('editUserBtn');
+    if (editBtn) {
+        editBtn.addEventListener('click', async () => {
+            await saveEditUser();
+            resetFormUser();
+        }, { once: true });
+    }
 }
 
 async function saveEditUser() {
     const newUsername = registerUsername.value.trim();
     const newPassword = registerPasswordConfirm.value.trim();
 
-    if (!newUsername || !newPassword) {
-        console.error('Username or password fields are empty.');
+    if (!newUsername) {
+        console.error('Username field is empty.');
         return;
     }
 
     if (currentUser) {
-        currentUser.username = newUsername;
-        currentUser.password = newPassword;
-
         try {
-            await userManager.saveUsers();
-            await userManager.login(newUsername, newPassword);
-            console.log('User data updated and login successful.');
+            await userManager.updateCurrentUserCredentials(newUsername, newPassword);
         } catch (error) {
-            console.error('Error updating user data:', error);
+            console.error('Error updating user data:', error.message);
         }
     } else {
         console.error('No current user loaded.');
@@ -134,14 +121,11 @@ async function saveEditUser() {
     resetToRegisterMode();
 }
 
-export function deleteUser() {
-    const isPasswordUserValid = validatePasswordUser();
-
-    if (!isPasswordUserValid) {
-        console.log(`Not validated`);
+export async function deleteUser() {
+    if (!await validatePasswordUser()) {
         return;
     }
-    userManager.deleteCurrentUser();
+    await userManager.deleteCurrentUser();
     reload();
 }
 
