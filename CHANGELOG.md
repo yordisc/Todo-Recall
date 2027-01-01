@@ -3,6 +3,20 @@
 Todos los cambios relevantes de **ToDo Recall** se documentan en este archivo.  
 El plan de trabajo paso a paso se mantiene por separado en [ROADMAP.md](ROADMAP.md).
 
+## [1.0.3] — 2027-01-01
+
+Correcciones de arranque limpio, tareas iniciales automáticas y apertura de política de privacidad al instalar.
+
+### Corregido y mejorado
+- **Arranque limpio sin avisos/errores sin usuario activo:**
+  - `js/controller/color.js`: `updateAllMenusColor()` acepta `{ persist = true }` y omite el guardado silenciosamente cuando `!persist` o `!currentUser`; `initializeMenuColor()` pasa `{ persist: false }`, eliminando `No user is currently logged in, menu color will not be saved.`
+  - `js/view/showmenu.js` y `js/controller/userprofile.js`: `showMenu()` omite `buttonUserProfile()` en `registerUserMenu` y `loginUserMenu`, y `createProfileUserButtons()` retorna en silencio si no hay usuario activo o contenedor, eliminando `No active user found.`
+- **Tareas iniciales automáticas para el primer usuario:** `js/controller/csv.js` (`seedDefaultTasksFromCsv()`) importa automáticamente las 4 tareas de `Import me.csv` cuando se registra el primer usuario (`userManager.users.length === 0` en `js/controller/crud/cruduser.js`, con importación perezosa para evitar ciclos) y marca `defaultCsvSeeded = true` cifrado. `scripts/build-zip.mjs` incluye `Import me.csv` en los paquetes (`66` archivos).
+- **Política de privacidad al instalar:** `js/model/background/background.js` abre automáticamente `https://yordisc.github.io/Todo-Recall/` en `runtime.onInstalled` únicamente cuando `details.reason === 'install'` (sin afectar actualizaciones ni recargas y sin pedir permisos extra).
+- **Pruebas:** añadidas suites `tests/step11-boot-no-user-errors.test.js`, `tests/step12-first-user-csv-seed.test.js` y `tests/step13-privacy-on-install.test.js` (**67/67 pruebas en verde**).
+
+---
+
 ## [1.0.2] — 2027-01-01
 
 Mejoras de usabilidad, ayuda multilingüe y publicación oficial de la política de privacidad.

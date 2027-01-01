@@ -14,7 +14,7 @@ describe('Step 5 · Minimal permissions, hardened CSP, and inline style cleanup'
         const chromeManifest = JSON.parse(readFileSync(resolve(root, 'manifest/chrome/manifest.json'), 'utf8'));
 
         expect(chromeManifest).toEqual(rootManifest);
-        expect(rootManifest.version).toBe('1.0.2');
+        expect(rootManifest.version).toBe('1.0.3');
         expect(rootManifest.description).not.toMatch(/CS50/i);
 
         expect(rootManifest.permissions.sort()).toEqual(['alarms', 'notifications', 'storage', 'tabs']);
@@ -41,7 +41,7 @@ describe('Step 5 · Minimal permissions, hardened CSP, and inline style cleanup'
         // Firefox manifest must stay synced on MV3 v1.0.0 with scripts + gecko settings
         const firefoxManifest = JSON.parse(readFileSync(resolve(root, 'manifest/firefox/manifest.json'), 'utf8'));
         expect(firefoxManifest.manifest_version).toBe(3);
-        expect(firefoxManifest.version).toBe('1.0.2');
+        expect(firefoxManifest.version).toBe('1.0.3');
         expect(firefoxManifest.permissions.sort()).toEqual(['alarms', 'notifications', 'storage', 'tabs']);
         expect(firefoxManifest.optional_permissions).toEqual(['bookmarks']);
         expect(firefoxManifest.content_security_policy.extension_pages).toBe(csp);
