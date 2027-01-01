@@ -5,6 +5,7 @@ import { getTranslation } from '../lang.js';
 import { showMenu } from '../../view/showmenu.js';
 import { displayTasks } from '../display.js';
 import { updateAllMenusColor, updateMenuColor, styleTaskMenu } from '../color.js';
+import { hashPassword } from '../../model/storage/encrypt/encrypt.js';
 
 export let currentTaskId = null;
 export let currentAction = '';
@@ -37,10 +38,9 @@ function handleTaskAction(id, action) {
 async function saveTask() {
     if (!validateTask()) return;
 
-    const taskData = createTaskDataFromForm();
-
     try {
         const existingTask = await findTaskById(currentTaskId);
+        const taskData = await createTaskDataFromForm(existingTask);
 
         if (existingTask) {
             await taskManager.updateTask(existingTask.id, taskData);
@@ -57,8 +57,19 @@ async function saveTask() {
     }
 }
 
-function createTaskDataFromForm() {
+async function createTaskDataFromForm(existingTask = null) {
     const menuColor = document.getElementById('menuColor').value;
+    const rawPassword = taskPassword.value.trim();
+    let passwordHash = null;
+
+    if (addPasswordCheckbox.checked) {
+        if (rawPassword) {
+            passwordHash = await hashPassword(rawPassword);
+        } else if (existingTask?.passwordHash) {
+            passwordHash = existingTask.passwordHash;
+        }
+    }
+
     return {
         title: taskTitle.value.trim(),
         description: taskDesc.value.trim(),
@@ -67,7 +78,7 @@ function createTaskDataFromForm() {
         timer: timerInput.value,
         color: taskColor.value === 'default' ? menuColor : taskColor.value,
         pomodoro: pomodorocheck.checked,
-        password: taskPassword.value,
+        passwordHash,
         archived: false,
         trashed: false,
         destroy: selfDestruction.checked
@@ -98,8 +109,6 @@ async function findTaskById(id) {
             ...trashTasks
         ];
 
-        console.log('Combined tasks list:', allTasksList);
-
         return allTasksList.find(task => task.id === id);
     } catch (error) {
         console.error('Error finding task by ID:', error);
@@ -119,8 +128,7 @@ async function editTask(id) {
             return;
         }
 
-        if (task.password) {
-            console.log("editTask - Task password protected. Showing password menu.");
+        if (task.passwordHash) {
             currentTaskId = id;
             currentAction = 'edit';
             showMenu('passwordMenu');
@@ -136,7 +144,7 @@ async function editTask(id) {
 }
 
 function populateForm(task) {
-    const { title, description, url, action, timer, pomodoro, color, password, destroy } = task;
+    const { title, description, url, action, timer, pomodoro, color, passwordHash, destroy } = task;
 
     // Assign values to form fields
     taskTitle.value = title || '';
@@ -144,7 +152,8 @@ function populateForm(task) {
     taskUrl.value = url || '';
     tabAction.value = action || 'none';
     taskColor.value = color || 'default';
-    taskPassword.value = password || '';
+    // Never prefill password input with any stored secret
+    taskPassword.value = '';
 
     if (taskColor.value === 'default') {
         taskColor.value = document.getElementById('menuColor').value;
@@ -179,7 +188,7 @@ if (timer) {
 
     configureUrl(url);
     configureTimer(timer);
-    configurePassword(password);
+    configurePassword(passwordHash);
 
     selfDestruction.checked = destroy;
     pomodorocheck.checked = pomodoro;
@@ -210,8 +219,8 @@ function configureUrl(url) {
     clearUrlBtn.classList.toggle('visible', isVisible);
 }
 
-function configurePassword(password) {
-    const isVisible = !!password;
+function configurePassword(passwordHash) {
+    const isVisible = !!passwordHash;
     addPasswordCheckbox.checked = isVisible;
     taskPassword.classList.toggle('visible', isVisible);
 }
@@ -219,7 +228,9 @@ function configurePassword(password) {
 async function trashTask(id) {
     try {
         const task = await findTaskById(id);
-        if (task?.password) {
+        if (task?.passwordHash) {
+            currentTaskId = id;
+            currentAction = 'trash';
             showMenu('passwordMenu');
             return;
         }
@@ -314,7 +325,7 @@ function viewTask(id) {
         return;
     }
 
-    if (task.password) {
+    if (task.passwordHash) {
         currentTaskId = id;
         currentAction = 'view';
         showMenu('passwordMenu');
@@ -324,55 +335,98 @@ function viewTask(id) {
     displayTaskContent(task);
 }
 
+export function getSafeHttpUrl(rawUrl) {
+    if (typeof rawUrl !== 'string' || !rawUrl.trim()) {
+        return null;
+    }
+    try {
+        const parsed = new URL(rawUrl.trim());
+        return parsed.protocol === 'http:' || parsed.protocol === 'https:' ? parsed.href : null;
+    } catch {
+        return null;
+    }
+}
+
+function createLabeledParagraph(label, valueNodeOrText) {
+    const p = document.createElement('p');
+    const strong = document.createElement('strong');
+    strong.textContent = `${label}:`;
+    p.appendChild(strong);
+    p.appendChild(document.createTextNode(' '));
+    if (typeof valueNodeOrText === 'string') {
+        p.appendChild(document.createTextNode(valueNodeOrText));
+    } else {
+        p.appendChild(valueNodeOrText);
+    }
+    return p;
+}
+
 function displayTaskContent(task) {
-    const { title, description, url, action, timer, color, password, destroy, pomodoro } = task;
+    const { title, description, url, action, timer, color, passwordHash, destroy, pomodoro } = task;
     const viewTaskContent = document.getElementById('viewTaskContent');
     const actionText = getActionText(action);
-    const urlHtml = url ? `<a href="${url}" target="_blank">${url}</a>` : getTranslation('noURL');
     const colorName = getTranslation(`${color}Color`);
 
     // Convert the value of the timer depending on the data type and if it is pomodoro
     let timerText = '';
 
     if (!timer) {
-        // If timer is empty or not defined, use the translation for 'tabActionNone'
         timerText = getTranslation('none');
     } else if (pomodoro) {
-        // If pomodoro is true, display the timer in HH:mm format
         timerText = `${timer} (${getTranslation('pomodoro')})`;
     } else {
-        // Convert 'datetime-local' to a readable date
-        if (timer.includes('T')) {
+        if (String(timer).includes('T')) {
             const date = new Date(timer);
             timerText = date.toLocaleString();
         } else {
-            // Handle 'time' format that is already in HH:mm
-            timerText = timer;
+            timerText = String(timer);
         }
     }
 
-    // Build the HTML content
-    let contentHtml = `
-        <h2>${title}</h2>
-        <p>${description}</p>
-        <p><strong>${getTranslation('url')}:</strong> ${urlHtml}</p>
-        <p><strong>${getTranslation('action')}:</strong> ${actionText}</p>
-        <p><strong>${getTranslation('timer')}:</strong> ${timerText}</p>
-        <p><strong>${getTranslation('color')}:</strong> ${colorName}</p>
-    `;
+    const nodes = [];
 
-    // Add the password text if one exists
-    if (password) {
-        contentHtml += `<p><strong>${getTranslation('passwordProtected')}:</strong></p>`;
+    const heading = document.createElement('h2');
+    heading.textContent = typeof title === 'string' ? title : String(title ?? '');
+    nodes.push(heading);
+
+    const descParagraph = document.createElement('p');
+    descParagraph.textContent = typeof description === 'string' ? description : String(description ?? '');
+    nodes.push(descParagraph);
+
+    const safeUrl = getSafeHttpUrl(url);
+    let urlNode;
+    if (safeUrl) {
+        const link = document.createElement('a');
+        link.href = safeUrl;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        link.textContent = url;
+        urlNode = link;
+    } else if (url) {
+        urlNode = document.createTextNode(String(url));
+    } else {
+        urlNode = document.createTextNode(getTranslation('noURL'));
     }
 
-    // Add the self-destruction message if it is activated
+    nodes.push(createLabeledParagraph(getTranslation('url'), urlNode));
+    nodes.push(createLabeledParagraph(getTranslation('action'), actionText));
+    nodes.push(createLabeledParagraph(getTranslation('timer'), timerText));
+    nodes.push(createLabeledParagraph(getTranslation('color'), colorName));
+
+    if (passwordHash) {
+        nodes.push(createLabeledParagraph(getTranslation('passwordProtected'), ''));
+    }
+
     if (destroy) {
-        contentHtml += `<p class="centered"><strong>${getTranslation('selfDestructionActive')}</strong></p>`;
+        const destroyP = document.createElement('p');
+        destroyP.className = 'centered';
+        const strong = document.createElement('strong');
+        strong.textContent = getTranslation('selfDestructionActive');
+        destroyP.appendChild(strong);
+        nodes.push(destroyP);
     }
 
-    // Set the content in the container
-    viewTaskContent.innerHTML = contentHtml;
+    viewTaskContent.replaceChildren(...nodes);
 
     // Apply styling and display the menu
     styleTaskMenu('viewTaskMenu', color || 'default');

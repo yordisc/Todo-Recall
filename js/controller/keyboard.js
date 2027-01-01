@@ -113,6 +113,12 @@ function keyboardListener() {
             }
         }
 
+        if ((event.ctrlKey || event.metaKey) && event.shiftKey && event.key.toLowerCase() === 'y') {
+            event.preventDefault();
+            document.getElementById('quickTabTaskBtn')?.click();
+            return;
+        }
+
         if (event.ctrlKey) {
             switch (event.key) {
                 case 'n':

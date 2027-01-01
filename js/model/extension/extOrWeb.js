@@ -1,21 +1,20 @@
 // model/extension/extOrWeb.js
-let browser = chrome || browser;
-
 export function checkIfExtensionOrWeb() {
     let environment = 'web';
     let browserName = 'Unknown';
+    const userAgent = globalThis.navigator?.userAgent || '';
 
-    if (typeof chrome !== "undefined" && chrome.runtime && chrome.runtime.id) {
+    if (typeof globalThis.chrome !== 'undefined' && globalThis.chrome.runtime?.id) {
         environment = 'extension';
-        if (navigator.userAgent.includes("Edg")) {
+        if (userAgent.includes('Edg')) {
             browserName = 'Edge';
-        } else if (navigator.userAgent.includes("Chrome")) {
+        } else if (userAgent.includes('Chrome')) {
             browserName = 'Chrome';
         }
-    } else if (typeof browser !== "undefined" && browser.runtime && browser.runtime.id) {
+    } else if (typeof globalThis.browser !== 'undefined' && globalThis.browser.runtime?.id) {
         environment = 'extension';
         browserName = 'Firefox';
-    } else if (navigator.userAgent.includes("Safari") && !navigator.userAgent.includes("Chrome")) {
+    } else if (userAgent.includes('Safari') && !userAgent.includes('Chrome')) {
         browserName = 'Safari';
     }
 
@@ -33,8 +32,8 @@ function applyViewSettings() {
     const { environment } = checkIfExtensionOrWeb();
     const isExtension = environment === 'extension';
     const settings = isExtension
-        ? { width: '250px', maxWidth: '250px', maxHeight: '330px', height: '330px' }
-        : { width: '90%', maxWidth: '320px', maxHeight: 'auto', height: 'auto' };
+        ? { width: '360px', maxWidth: '360px', minHeight: '420px', maxHeight: '520px' }
+        : { width: '90%', maxWidth: '360px', maxHeight: 'auto', height: 'auto' };
 
     viewElements.forEach(view => Object.assign(view.style, settings));
 

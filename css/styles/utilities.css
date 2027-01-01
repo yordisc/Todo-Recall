@@ -18,6 +18,28 @@ div {
 #archiveMenu, 
 #trashMenu, 
 #viewTaskMenu, 
-#passwordMenu {
+#passwordMenu,
+#vaultSetupMenu,
+#vaultUnlockMenu {
     margin-bottom: 0;
+}
+
+.text-center {
+    text-align: center;
+}
+
+.security-limits-note {
+    font-size: 0.85em;
+    line-height: 1.4;
+    margin: 0.75em 0;
+}
+
+.suggestions-dropdown {
+    display: none;
+    max-height: 200px;
+    overflow-y: auto;
+}
+
+.suggestions-dropdown.is-open {
+    display: block;
 }

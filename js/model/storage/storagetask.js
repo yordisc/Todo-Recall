@@ -2,6 +2,18 @@
 import TaskData from '../data/taskdata.js';
 import { generateTaskId } from '../extension/idgen.js';
 
+export const LEGACY_LOCAL_STORAGE_KEYS = ['tasks', 'archivedTasks', 'trashTasks'];
+
+export function purgeLegacyPlaintextLocalStorage(storage = globalThis.localStorage) {
+    if (!storage || typeof storage.removeItem !== 'function') {
+        return false;
+    }
+    for (const key of LEGACY_LOCAL_STORAGE_KEYS) {
+        storage.removeItem(key);
+    }
+    return true;
+}
+
 export default class StorageTask {
     constructor(userManager, storageWrapper) {
         this.userManager = userManager;
@@ -32,15 +44,12 @@ export default class StorageTask {
     async loadTasks() {
         try {
             const tasks = await this.storageWrapper.getItem('tasks');
-            console.log('Loaded tasks from storage:', tasks);
             this.tasks = this.validateArray(tasks).map(taskData => new TaskData(taskData));
 
             const archivedTasks = await this.storageWrapper.getItem('archivedTasks');
-            console.log('Loaded archivedTasks from storage:', archivedTasks);
             this.archivedTasks = this.validateArray(archivedTasks).map(taskData => new TaskData(taskData));
 
             const trashTasks = await this.storageWrapper.getItem('trashTasks');
-            console.log('Loaded trashTasks from storage:', trashTasks);
             this.trashTasks = this.validateArray(trashTasks).map(taskData => new TaskData(taskData));
             this.emit('tasksUpdated');
         } catch (error) {
@@ -52,24 +61,6 @@ export default class StorageTask {
         await this.storageWrapper.setItem('tasks', this.tasks || []);
         await this.storageWrapper.setItem('archivedTasks', this.archivedTasks || []);
         await this.storageWrapper.setItem('trashTasks', this.trashTasks || []);
-    }
-
-    async syncToLocalStorage() {
-        const tasks = await this.storageWrapper.getItem('tasks');
-        localStorage.setItem('tasks', JSON.stringify(tasks));
-        const archivedTasks = await this.storageWrapper.getItem('archivedTasks');
-        localStorage.setItem('archivedTasks', JSON.stringify(archivedTasks));
-        const trashTasks = await this.storageWrapper.getItem('trashTasks');
-        localStorage.setItem('trashTasks', JSON.stringify(trashTasks));
-    }
-
-    async syncToChromeStorage() {
-        const tasks = JSON.parse(localStorage.getItem('tasks')) || [];
-        await this.storageWrapper.setItem('tasks', tasks);
-        const archivedTasks = JSON.parse(localStorage.getItem('archivedTasks')) || [];
-        await this.storageWrapper.setItem('archivedTasks', archivedTasks);
-        const trashTasks = JSON.parse(localStorage.getItem('trashTasks')) || [];
-        await this.storageWrapper.setItem('trashTasks', trashTasks);
     }
 
     async getAllTasks() {
@@ -92,10 +83,6 @@ export default class StorageTask {
                 trashTasks = trashTasks.filter(task => task.iduser === userId);
             }
 
-            console.log('Filtered tasks:', tasks);
-            console.log('Filtered archivedTasks:', archivedTasks);
-            console.log('Filtered trashTasks:', trashTasks);
-
             return { tasks, archivedTasks, trashTasks };
         } catch (error) {
             console.error('Failed to get tasks:', error);
@@ -108,7 +95,6 @@ export default class StorageTask {
             let tasks = await this.storageWrapper.getItem('tasks');
             tasks = Array.isArray(tasks) ? tasks : [];
             this.tasks = this.validateArray(tasks).map(taskData => new TaskData(taskData));
-            console.log('Fetched tasks:', tasks);
             return this.tasks || [];
         } catch (e) {
             console.error('Error fetching tasks:', e);
@@ -145,9 +131,6 @@ export default class StorageTask {
         if (taskIndex > -1) {
             Object.assign(this.tasks[taskIndex], updatedTaskData);
             await this.updateStorage();
-            if (this.storageWrapper.isExtension) {
-                await this.syncToLocalStorage();
-            }
         }
         await currentUser.updateStats();
     }

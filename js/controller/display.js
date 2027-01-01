@@ -4,26 +4,28 @@ import { resetFormTask } from './crud/crudtask.js';
 import { resetFormUser } from './crud/cruduser.js';
 import { getTranslation } from './lang.js';
 
-function createTaskItem(task, actions = []) {
+const SAFE_TASK_COLORS = new Set(['yellow', 'blue', 'red', 'green', 'purple', 'orange', 'white', 'black', 'default']);
+
+export function createTaskItem(task, actions = []) {
     const taskItem = document.createElement('li');
-    const style = getComputedStyle(document.documentElement);
-    const bgColor = style.getPropertyValue(`--${task.color}-bg-color`);
-    const textColor = style.getPropertyValue(`--${task.color}-text-color`);
+    const colorKey = SAFE_TASK_COLORS.has(task.color) ? task.color : 'default';
+    taskItem.classList.add(`task-color-${colorKey}`);
 
-    taskItem.style.backgroundColor = bgColor;
-    taskItem.style.color = textColor;
-    taskItem.innerHTML = `
-        <span tabindex="0" class="task-title">${task.title}</span>
-        ${actions.map(({ label }) => `
-            <button tabindex="0" class="task-action-btn" data-action="${label}">
-                ${getTranslation(label)}
-            </button>`).join('')}
-    `;
-
-    taskItem.querySelector('.task-title').addEventListener('click', () => viewTask(task.id));
+    const titleSpan = document.createElement('span');
+    titleSpan.tabIndex = 0;
+    titleSpan.className = 'task-title';
+    titleSpan.textContent = typeof task.title === 'string' ? task.title : String(task.title ?? '');
+    titleSpan.addEventListener('click', () => viewTask(task.id));
+    taskItem.appendChild(titleSpan);
 
     actions.forEach(({ label, action }) => {
-        taskItem.querySelector(`[data-action="${label}"]`).addEventListener('click', action);
+        const button = document.createElement('button');
+        button.tabIndex = 0;
+        button.className = 'task-action-btn';
+        button.dataset.action = label;
+        button.textContent = getTranslation(label);
+        button.addEventListener('click', action);
+        taskItem.appendChild(button);
     });
 
     return taskItem;
@@ -35,33 +37,26 @@ export async function displayTasks(searchTerm = '') {
     const archivedTasksList = document.getElementById('archivedTasks');
     const trashTasksList = document.getElementById('trashTasks');
 
-    console.log('Displaying tasks with search term:', searchTerm);
     const { tasks, archivedTasks, trashTasks } = await taskManager.getAllTasks();
 
-    console.log('Tasks:', tasks);
-    console.log('Archived Tasks:', archivedTasks);
-    console.log('Trash Tasks:', trashTasks);
-
     // Clear current tasks displayed
-    taskList.innerHTML = '';
-    archivedTasksList.innerHTML = '';
-    trashTasksList.innerHTML = '';
+    taskList.replaceChildren();
+    archivedTasksList.replaceChildren();
+    trashTasksList.replaceChildren();
 
     // Filter tasks by search term
+    const normalizedSearch = searchTerm.toLowerCase();
     const filteredTasks = tasks.filter(task => {
-        console.log('Task Title:', task.title);
         if (typeof task.title !== 'string') {
-            console.warn(`Invalid task title:`, task);
             return false; // Filter invalid tasks.
         }
-        return task.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-               task.description.toLowerCase().includes(searchTerm.toLowerCase());
+        const description = typeof task.description === 'string' ? task.description : '';
+        return task.title.toLowerCase().includes(normalizedSearch) ||
+               description.toLowerCase().includes(normalizedSearch);
     });
-    console.log('Filtered Tasks:', filteredTasks);
 
     // Display filtered tasks
     filteredTasks.forEach(task => {
-        console.log('Rendering Task:', task);
         taskList.appendChild(createTaskItem(task, [
             { label: 'editBtn', action: () => editTask(task.id) },
             { label: 'archiveBtn', action: () => archiveTask(task.id) },
@@ -71,7 +66,6 @@ export async function displayTasks(searchTerm = '') {
 
     // Display archived tasks
     archivedTasks.forEach(task => {
-        console.log('Rendering Archived Task:', task);
         archivedTasksList.appendChild(createTaskItem(task, [
             { label: 'restoreBtn', action: () => restoreTask(task.id) }
         ]));
@@ -79,7 +73,6 @@ export async function displayTasks(searchTerm = '') {
 
     // Display trash tasks
     trashTasks.forEach(task => {
-        console.log('Rendering Trash Task:', task);
         trashTasksList.appendChild(createTaskItem(task, [
             { label: 'restoreBtn', action: () => restoreTask(task.id) },
             { label: 'deleteBtn', action: () => deleteTask(task.id) }

@@ -1,65 +1,49 @@
 // model/storage/storageuser.js
 import UserData from '../data/userdata.js';
 import { generateUserId } from '../extension/idgen.js';
+import { hashPassword, verifyPasswordHash, isPasswordHashRecord } from './encrypt/encrypt.js';
+import { lockVault } from './encrypt/session.js';
 
 export default class StorageUser {
     constructor(storageWrapper) {
         this.storageWrapper = storageWrapper;
         this.currentUser = null;
         this.users = [];
-        this.loadUsersFromStorage();
     }
 
     async createUser(username, password) {
-        // Deactivate all users before creating a new one
-        this.users.forEach(u => u.active = false);
+        const trimmedUsername = typeof username === 'string' ? username.trim() : '';
+        if (!trimmedUsername) {
+            throw new Error('Username is required.');
+        }
+        if (trimmedUsername.toLowerCase() === 'default') {
+            throw new Error('The username "default" is not allowed.');
+        }
+        if (this.users.some(u => u.username === trimmedUsername)) {
+            throw new Error('Username already exists.');
+        }
+        if (typeof password !== 'string' || password.length === 0) {
+            throw new Error('Password is required.');
+        }
 
-        // Create a new user
+        const passwordHash = await hashPassword(password);
+
+        // Deactivate existing users before activating the new profile
+        this.users.forEach(u => { u.active = false; });
+
         const userId = generateUserId();
         const newUser = new UserData({
             id: userId,
-            username,
-            password,
-            active: true,  // Mark this new user as active
+            username: trimmedUsername,
+            passwordHash,
+            active: true,
         });
 
-        // Add it to the list of users
         this.users.push(newUser);
-
-        // Set as currentUser
         this.currentUser = newUser;
-
-        // Save updated users
         await this.saveUsers();
 
         return userId;
-    }
-
-    async createDefaultUser() {
-        const defaultUser = this.users.find(user => user.id === 'user-0000');
-
-        // If a default user already exists, set it as current and active
-        if (defaultUser) {
-            this.users.forEach(u => u.active = false); // Deactivate all
-            this.currentUser = defaultUser;
-            this.currentUser.active = true;
-            await this.saveUsers();
-            return;
-        }
-
-        // If not, create a new default user
-        const newDefaultUser = new UserData({
-            id: 'user-0000',
-            username: 'default',
-            password: 'default',
-            active: true  // This one will be active
-        });
-
-        this.users.push(newDefaultUser);
-        this.currentUser = newDefaultUser;
-
-        // Save the updated state
-        await this.saveUsers();
     }
 
     async saveUsers() {
@@ -70,117 +54,103 @@ export default class StorageUser {
         const activeUsers = this.users.filter(user => user.active);
 
         if (activeUsers.length > 1) {
-            console.warn('Multiple active users found, deactivating all but one.');
-            activeUsers.slice(1).forEach(user => user.active = false);
+            console.warn('Multiple active users found, keeping only the first.');
+            activeUsers.slice(1).forEach(user => { user.active = false; });
         }
 
-        const activeUser = activeUsers[0];
-
-        if (activeUser) {
-            this.currentUser = activeUser;
-        } else {
-            await this.createDefaultUser();
-            this.currentUser = this.users.find(user => user.id === 'user-0000');
+        this.currentUser = activeUsers[0] || this.users[0] || null;
+        if (this.currentUser) {
+            this.currentUser.active = true;
+            await this.saveUsers();
         }
-
-        await this.saveUsers();
     }
 
     async loadUsersFromStorage() {
         const users = await this.storageWrapper.getItem('users');
 
-        // Verify if the data is valid
         if (!users || !Array.isArray(users)) {
-            console.warn('Invalid user data found, creating default user.');
-            await this.createDefaultUser();
+            this.users = [];
+            this.currentUser = null;
             return;
         }
 
-        // Convert loaded users to instances of UserData
-        this.users = users.map(user => {
-            if (user.id && user.username && user.password) {
-                return new UserData(user);
-            } else {
-                console.error('Invalid user data', user);
-                return null;
-            }
-        }).filter(Boolean);
+        this.users = users
+            .filter(user =>
+                user &&
+                user.id &&
+                user.username &&
+                user.id !== 'user-0000' &&
+                String(user.username).toLowerCase() !== 'default'
+            )
+            .map(user => new UserData({
+                ...user,
+                // Drop any legacy plaintext password from memory/serialization
+                passwordHash: isPasswordHashRecord(user.passwordHash) ? user.passwordHash : null,
+            }));
 
-        // Assign the current active user
         await this.assignCurrentUser();
     }
 
     async loadUsers() {
         try {
-            // Load users from storage
-            const users = await this.storageWrapper.getItem('users');
-            this.users = Array.isArray(users) ? users.map(user => new UserData(user)) : [];
-
-            // Find the user that has active=true
-            this.currentUser = this.users.find(user => user.active);
-
-            if (!this.currentUser) {
-                // If there is no current user, set the 'default' user as current
-                const defaultUser = this.users.find(user => user.id === 'user-0000');
-                if (defaultUser) {
-                    this.currentUser = defaultUser;
-                    this.currentUser.active = true;
-                } else {
-                    // If the default profile does not exist, create one
-                    await this.createDefaultUser();
-                }
-            }
+            await this.loadUsersFromStorage();
         } catch (error) {
-            console.error('Error loading users:', error);
-            await this.createDefaultUser();
+            this.users = [];
+            this.currentUser = null;
+            throw error;
         }
     }
 
     async login(username, password) {
         await this.loadUsersFromStorage();
 
-        const user = this.users.find(user => user.username === username && user.password === password);
-
-        if (user) {
-            // Deactivate all users and activate only the matching one
-            this.users.forEach(u => u.active = false);
-            user.active = true;
-            this.currentUser = user;
-            await this.saveUsers();
-            await this.assignCurrentUser();
-            return user.id;
-        } else {
+        const user = this.users.find(u => u.username === username);
+        if (!user || !user.passwordHash) {
             throw new Error('Invalid username or password.');
         }
+
+        const isValid = await verifyPasswordHash(password, user.passwordHash);
+        if (!isValid) {
+            throw new Error('Invalid username or password.');
+        }
+
+        this.users.forEach(u => { u.active = false; });
+        user.active = true;
+        this.currentUser = user;
+        await this.saveUsers();
+        return user.id;
     }
 
-    async logout() {
+    async updateCurrentUserCredentials(newUsername, newPassword) {
         if (!this.currentUser) {
-            await this.createDefaultUser();
+            throw new Error('There is no active user.');
         }
 
-        // Deactivate the current currentUser
-        if (this.currentUser && this.currentUser.id !== 'user-0000') {
-            this.currentUser.active = false;
+        const trimmedUsername = typeof newUsername === 'string' ? newUsername.trim() : '';
+        if (!trimmedUsername || trimmedUsername.toLowerCase() === 'default') {
+            throw new Error('Invalid username.');
         }
 
-        // Assign the default user
-        this.currentUser = this.users.find(user => user.id === 'user-0000');
-        if (this.currentUser) {
-            this.currentUser.active = true;
+        this.currentUser.username = trimmedUsername;
+        if (typeof newPassword === 'string' && newPassword.length > 0) {
+            this.currentUser.passwordHash = await hashPassword(newPassword);
         }
 
         await this.saveUsers();
-        await this.assignCurrentUser();
+        return this.currentUser.id;
+    }
+
+    async logout() {
+        if (this.currentUser) {
+            this.currentUser.active = false;
+            await this.saveUsers();
+        }
+        this.currentUser = null;
+        await lockVault();
     }
 
     async getCurrentUser() {
         return this.currentUser;
-    }
-
-    getTasksForCurrentUser() {
-        if (!this.currentUser) throw new Error('There is no active user.');
-        return this.currentUser.tasks.map(taskId => this.findTaskById(this.tasks, taskId));
     }
 
     async deleteCurrentUser() {
@@ -188,19 +158,10 @@ export default class StorageUser {
             throw new Error('There is no active user.');
         }
 
-        if (this.currentUser.id === 'user-0000') {
-            throw new Error('The default user cannot be deleted.');
-        }
-
-        // Delete the current user
         this.users = this.users.filter(user => user.id !== this.currentUser.id);
-
-        // Assign the default user or create one if it doesn't exist
-        const defaultUser = this.users.find(user => user.id === 'user-0000');
-        if (defaultUser) {
-            this.currentUser = defaultUser;
-        } else {
-            await this.createDefaultUser();
+        this.currentUser = this.users[0] || null;
+        if (this.currentUser) {
+            this.currentUser.active = true;
         }
 
         await this.saveUsers();
@@ -208,7 +169,7 @@ export default class StorageUser {
 
     async deleteAllUsers() {
         this.users = [];
-        await this.createDefaultUser();
+        this.currentUser = null;
         await this.saveUsers();
     }
 

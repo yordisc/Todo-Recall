@@ -1,90 +1,77 @@
 // model/background/notification.js
 
-let browser = typeof chrome !== "undefined" ? chrome : browser;
+export const LOCKED_REMINDER_MESSAGE = 'Tienes un recordatorio';
+export const NOTIFICATION_PREFIX = 'todo-recall:';
+export const SNOOZE_MINUTES = 10;
+export const SNOOZE_BUTTON_TITLE = `Posponer ${SNOOZE_MINUTES} min`;
+
+function getBrowser() {
+    return typeof globalThis.chrome !== 'undefined' ? globalThis.chrome : globalThis.browser;
+}
+
+export function buildNotificationId(taskId) {
+    return `${NOTIFICATION_PREFIX}${taskId}`;
+}
+
+export function parseTaskIdFromNotificationId(notificationId) {
+    if (typeof notificationId !== 'string' || !notificationId.startsWith(NOTIFICATION_PREFIX)) {
+        return null;
+    }
+    const taskId = notificationId.slice(NOTIFICATION_PREFIX.length);
+    return taskId || null;
+}
 
 export async function createNotification(task) {
     if (!task.id || !task.title || !task.description) {
-        return console.error(`Missing required properties for notification: ${JSON.stringify(task)}`);
+        return console.error(`Missing required properties for notification: ${task?.id || 'unknown'}`);
     }
 
     if (!(await checkNotificationPermission())) {
-        return console.log("Notification permission not available.");
+        return console.log('Notification permission not available.');
     }
 
+    const ext = getBrowser();
     try {
-        const notificationId = await browser.notifications.create({
+        await ext.notifications.create(buildNotificationId(task.id), {
             type: 'basic',
-            iconUrl: browser.runtime.getURL('src/icon48.png'),
+            iconUrl: ext.runtime.getURL('src/icon48.png'),
             title: task.title,
-            message: task.description
+            message: task.description,
+            buttons: [{ title: SNOOZE_BUTTON_TITLE }],
         });
-        console.log(`Notification created with ID: ${notificationId}`);
     } catch (error) {
         console.error(`Error creating notification: ${error.message}`);
     }
 }
 
-function checkNotificationPermission() {
-    return new Promise(resolve => {
-        browser.permissions.contains({ permissions: ['notifications'] })
-            .then(result => resolve(result))
-            .catch(() => resolve(false));
-    });
-
-}
-
-export async function changeTabColorBeforeNotification(task) {
-    const tabs = await browser.tabs.query({ active: true, currentWindow: true });
-    if (tabs.length === 0) {
-        return console.log('No active tab found');
+export async function createLockedNotification(taskId = 'locked') {
+    if (!(await checkNotificationPermission())) {
+        return;
     }
 
-    let tabId = tabs[0].id;
-    const color = task.color || 'default';
-
+    const ext = getBrowser();
     try {
-        let { bgColor, textColor } = await getColorsFromCSS(color, tabId);
-        await browser.scripting.executeScript({
-            target: { tabId },
-            func: (bgColor, textColor) => {
-                let style = document.createElement('style');
-                style.textContent = `
-                    body {
-                        background-color: ${bgColor} !important;
-                        color: ${textColor} !important;
-                        transition: background-color 0.5s, color 0.5s;
-                    }
-                `;
-                document.head.appendChild(style);
-                setTimeout(() => document.head.removeChild(style), 3000);
-            },
-            args: [bgColor, textColor]
+        await ext.notifications.create(buildNotificationId(taskId), {
+            type: 'basic',
+            iconUrl: ext.runtime.getURL('src/icon48.png'),
+            title: 'ToDo Recall',
+            message: LOCKED_REMINDER_MESSAGE,
+            buttons: [{ title: SNOOZE_BUTTON_TITLE }],
         });
     } catch (error) {
-        console.log('Error changing tab color:', error.message);
+        console.error(`Error creating locked notification: ${error.message}`);
     }
 }
 
-async function getColorsFromCSS(color, tabId) {
-    if (typeof tabId !== 'number') {
-        throw new Error('Invalid tabId');
-    }
-
-    return new Promise((resolve, reject) => {
-        browser.scripting.executeScript({
-            target: { tabId },
-            func: (color) => {
-                let rootStyles = getComputedStyle(document.documentElement);
-                return {
-                    bgColor: rootStyles.getPropertyValue(`--${color}-bg-color`).trim(),
-                    textColor: rootStyles.getPropertyValue(`--${color}-text-color`).trim()
-                };
-            },
-            args: [color]
-        }).then(results => {
-            resolve(results[0]?.result);
-        }).catch(error => {
-            reject(new Error(error.message));
-        });
+function checkNotificationPermission() {
+    const ext = getBrowser();
+    return new Promise(resolve => {
+        if (!ext?.permissions?.contains) {
+            resolve(true);
+            return;
+        }
+        Promise.resolve(ext.permissions.contains({ permissions: ['notifications'] }))
+            .then(result => resolve(Boolean(result)))
+            .catch(() => resolve(false));
     });
 }

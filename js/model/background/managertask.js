@@ -1,16 +1,17 @@
 // model/background/managertask.js
 
-let browser = typeof chrome !== "undefined" ? chrome : browser;
+function getBrowser() {
+    return typeof globalThis.chrome !== 'undefined' ? globalThis.chrome : globalThis.browser;
+}
 
 export async function reschedulePomodoroTask(task) {
-    let minutes = parseInt(task.timer);
+    let minutes = parseInt(task.timer, 10);
     if (isNaN(minutes) || minutes <= 0) {
-        return console.error(`Invalid timer for Pomodoro task: ${task.title}`);
+        return console.error(`Invalid timer for Pomodoro task: ${task.id}`);
     }
 
     let nextAlarmTime = Date.now() + minutes * 60 * 1000;
-    console.log(`Rescheduling Pomodoro task: ${task.title} for ${minutes} minutes later at ${new Date(nextAlarmTime).toISOString()}`);
-    browser.alarms.create(task.id, { when: nextAlarmTime });
+    await getBrowser().alarms.create(task.id, { when: nextAlarmTime });
 }
 
 export async function rescheduleTask(task) {
@@ -18,22 +19,20 @@ export async function rescheduleTask(task) {
     let now = new Date();
     let nextAlarmTime = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, hours, minutes, 0, 0).getTime();
 
-    console.log(`Rescheduling task: ${task.title} for the next day at ${new Date(nextAlarmTime).toISOString()}`);
-    browser.alarms.create(task.id, { when: nextAlarmTime });
+    await getBrowser().alarms.create(task.id, { when: nextAlarmTime });
 }
 
 export async function executeTaskAction(task) {
-    console.log(`Executing action: ${task.action} for task: ${task.title}`);
+    const ext = getBrowser();
 
     switch (task.action) {
         case 'none':
-            console.log(`No action taken for task: ${task.title} as the action is 'none'.`);
             break;
         case 'openLink':
-            browser.tabs.create({ url: task.url || 'about:blank', active: false });
+            await ext.tabs.create({ url: task.url || 'about:blank', active: false });
             break;
         case 'closeTab':
-            task.url ? closeTabsByUrlPattern(task.url) : closeCurrentTab();
+            task.url ? await closeTabsByUrlPattern(task.url) : await closeCurrentTab();
             break;
         default:
             console.error(`Unknown action type: ${task.action}`);
@@ -41,19 +40,29 @@ export async function executeTaskAction(task) {
 }
 
 async function closeCurrentTab() {
-    let tabs = await browser.tabs.query({ active: true, currentWindow: true });
+    const ext = getBrowser();
+    let tabs = await ext.tabs.query({ active: true, currentWindow: true });
     if (tabs.length > 0) {
-        browser.tabs.remove(tabs[0].id);
+        await ext.tabs.remove(tabs[0].id);
     }
 }
 
-async function closeTabsByUrlPattern(pattern) {
-    let regexPattern = new RegExp('^' + pattern.replace(/\*/g, '.*').replace(/\./g, '\\.'), 'i');
-    let tabs = await browser.tabs.query({});
+function escapeRegExp(str) {
+    return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+export function buildUrlPatternRegex(pattern) {
+    const regexBody = pattern.split('*').map(escapeRegExp).join('.*');
+    return new RegExp('^' + regexBody, 'i');
+}
+
+export async function closeTabsByUrlPattern(pattern) {
+    const ext = getBrowser();
+    const regexPattern = buildUrlPatternRegex(pattern);
+    let tabs = await ext.tabs.query({});
     for (let tab of tabs) {
-        if (regexPattern.test(tab.url)) {
-            browser.tabs.remove(tab.id);
-            console.log(`Closed tab with URL: ${tab.url}`);
+        if (tab.url && regexPattern.test(tab.url)) {
+            await ext.tabs.remove(tab.id);
         }
     }
 }

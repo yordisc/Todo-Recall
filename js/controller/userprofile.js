@@ -79,75 +79,98 @@ function createProfileUserButtons() {
         showMenu('loginUserMenu');
     });
 
-    // If the user is "default", add the create and open account buttons
-    if (currentUser.username === 'default') {
-        const users = userManager.users.filter(user => user.username !== 'default');
-        if (users.length > 0) {
-            buttonsContainer.appendChild(openUserProfileBtn);
-        }
-    } else {
+    // Create "Edit Profile" button
+    const editUserProfileBtn = document.createElement('button');
+    editUserProfileBtn.id = 'editUserProfileBtn';
+    editUserProfileBtn.textContent = getTranslation('editUserProfile');
+    editUserProfileBtn.addEventListener('click', () => {
+        resetFormUser();
+        showMenu('registerUserMenu');
+        editUser();
+    });
+    buttonsContainer.appendChild(editUserProfileBtn);
 
-        // Create "Edit Profile" button
-        const editUserProfileBtn = document.createElement('button');
-        editUserProfileBtn.id = 'editUserProfileBtn';
-        editUserProfileBtn.textContent = getTranslation('editUserProfile');
-        editUserProfileBtn.addEventListener('click', () => {
-            resetFormUser();
-            showMenu('registerUserMenu');
-            editUser();
-        });
-        buttonsContainer.appendChild(editUserProfileBtn);
-
-        // If it's a regular user, add all the buttons
+    if (userManager.users.length > 1) {
         buttonsContainer.appendChild(openUserProfileBtn);
-
-        // Create "Log Out" button
-        const closeUserProfileBtn = document.createElement('button');
-        closeUserProfileBtn.id = 'closeUserProfileBtn';
-        closeUserProfileBtn.textContent = getTranslation('closeUserProfile');
-        closeUserProfileBtn.addEventListener('click', () => {
-            userManager.logout();
-            reload();
-        });
-        buttonsContainer.appendChild(closeUserProfileBtn);
-
-        // Create "Delete Account" button
-        const deleteUserProfileBtn = document.createElement('button');
-        deleteUserProfileBtn.id = 'deleteUserProfileBtn';
-        deleteUserProfileBtn.textContent = getTranslation('deleteUserProfile');
-        deleteUserProfileBtn.addEventListener('click', () => {
-            resetFormUser();
-            showMenu('passwordUserMenu');
-        });
-        buttonsContainer.appendChild(deleteUserProfileBtn);
     }
+
+    // Create "Log Out" button
+    const closeUserProfileBtn = document.createElement('button');
+    closeUserProfileBtn.id = 'closeUserProfileBtn';
+    closeUserProfileBtn.textContent = getTranslation('closeUserProfile');
+    closeUserProfileBtn.addEventListener('click', async () => {
+        await userManager.logout();
+        reload();
+    });
+    buttonsContainer.appendChild(closeUserProfileBtn);
+
+    // Create "Delete Account" button
+    const deleteUserProfileBtn = document.createElement('button');
+    deleteUserProfileBtn.id = 'deleteUserProfileBtn';
+    deleteUserProfileBtn.textContent = getTranslation('deleteUserProfile');
+    deleteUserProfileBtn.addEventListener('click', () => {
+        resetFormUser();
+        showMenu('passwordUserMenu');
+    });
+    buttonsContainer.appendChild(deleteUserProfileBtn);
+}
+
+function setLabeledValue(container, label, value) {
+    const valueSpan = document.createElement('span');
+    valueSpan.className = 'value';
+    valueSpan.textContent = String(value);
+    container.replaceChildren(document.createTextNode(`${label}: `), valueSpan);
 }
 
 export async function viewUser() {
     try {
-        // Get the current user from storage
-
         if (!currentUser) {
             console.error('Error: No current user found.');
             return;
         }
 
         // Adjust the value of lastAlarm
-        const lastAlarm = (currentUser.lastAlarm === "N/A" || currentUser.lastAlarm === null) ? `${getTranslation('none')}` : currentUser.lastAlarm;
+        const lastAlarm = (currentUser.lastAlarm === "N/A" || currentUser.lastAlarm === null)
+            ? `${getTranslation('none')}`
+            : currentUser.lastAlarm;
 
-        // Fill the containers with user data
-        document.getElementById('createdTasksContainer').innerHTML =
-            `${getTranslation('createdTasks')}: <span class="value">${currentUser.stats.createdTasks}</span>`;
-        document.getElementById('tasksWithAlarmContainer').innerHTML =
-            `${getTranslation('tasksWithAlarm')}: <span class="value">${currentUser.stats.tasksWithAlarms}</span>`;
-        document.getElementById('lastActivatedAlarmContainer').innerHTML =
-            `${getTranslation('lastActivatedAlarm')}: <span class="value">${lastAlarm}</span>`;
-        document.getElementById('selfDestroyedTasksContainer').innerHTML =
-            `${getTranslation('selfDestroyedTasks')}: <span class="value">${currentUser.stats.destroyedTasks}</span>`;
-        document.getElementById('currentTasksContainer').innerHTML =
-            `${getTranslation('Active')}: <span class="value">${currentUser.stats.currentTasks.active}</span>, ` +
-            `${getTranslation('Archived')}: <span class="value">${currentUser.stats.currentTasks.archived}</span>, ` +
-            `${getTranslation('Trash')}: <span class="value">${currentUser.stats.currentTasks.trash}</span>`;
+        // Fill the containers with user data safely
+        setLabeledValue(
+            document.getElementById('createdTasksContainer'),
+            getTranslation('createdTasks'),
+            currentUser.stats.createdTasks
+        );
+        setLabeledValue(
+            document.getElementById('tasksWithAlarmContainer'),
+            getTranslation('tasksWithAlarm'),
+            currentUser.stats.tasksWithAlarms
+        );
+        setLabeledValue(
+            document.getElementById('lastActivatedAlarmContainer'),
+            getTranslation('lastActivatedAlarm'),
+            lastAlarm
+        );
+        setLabeledValue(
+            document.getElementById('selfDestroyedTasksContainer'),
+            getTranslation('selfDestroyedTasks'),
+            currentUser.stats.destroyedTasks
+        );
+
+        const currentTasksContainer = document.getElementById('currentTasksContainer');
+        const makeValueSpan = (val) => {
+            const span = document.createElement('span');
+            span.className = 'value';
+            span.textContent = String(val);
+            return span;
+        };
+        currentTasksContainer.replaceChildren(
+            document.createTextNode(`${getTranslation('Active')}: `),
+            makeValueSpan(currentUser.stats.currentTasks.active),
+            document.createTextNode(`, ${getTranslation('Archived')}: `),
+            makeValueSpan(currentUser.stats.currentTasks.archived),
+            document.createTextNode(`, ${getTranslation('Trash')}: `),
+            makeValueSpan(currentUser.stats.currentTasks.trash)
+        );
     } catch (error) {
         console.error('Error displaying user data:', error);
     }

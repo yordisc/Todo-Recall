@@ -1,0 +1,41 @@
+# Changelog
+
+Todos los cambios relevantes de **ToDo Recall** se documentan en este archivo.  
+El plan de trabajo paso a paso se mantiene por separado en [ROADMAP.md](ROADMAP.md).
+
+## [1.0.0] — 2027-01-01
+
+Versión refactorizada, segura y lista para preparación y envío a Chrome Web Store (sin anuncios).
+
+### Seguridad
+- **Cifrado de dos niveles (Web Crypto):** clave de datos aleatoria AES-GCM-256 envuelta por una clave derivada de la contraseña maestra con PBKDF2-SHA-256 (`600.000` iteraciones mínimas, sal aleatoria de 16 bytes), envolvente versionada e IV nuevo en cada guardado (`js/model/storage/encrypt/encrypt.js`).
+- **Sesión en memoria y bloqueo automático:** la clave desbloqueada solo vive en `chrome.storage.session`, con bloqueo manual y bloqueo automático configurable por inactividad (`15 min` por defecto, `js/model/storage/encrypt/session.js`).
+- **Storage fail-closed:** `StorageWrapper` usa `ensureInitializedEncryption()` y rechaza lecturas/escrituras cifradas con la bóveda bloqueada sin caer nunca a texto plano.
+- **Sin copias ni contraseñas en claro:** eliminados `syncToLocalStorage()`/`syncToChromeStorage()`, el usuario/contraseña `default` y el almacenamiento/comparación en texto plano en `UserData`, `TaskData`, `StorageUser`, `password.js`, `validateuser.js`, `cruduser.js` y `crudtask.js`. Ahora se usan hashes PBKDF2 con sal y verificación en tiempo constante.
+- **Migración verificada desde v0.1.0:** `migrateLegacyData()` re-cifra, verifica el round-trip y solo entonces borra `encryptionKey` y las copias heredadas de `localStorage` (con rollback ante fallos).
+- **Respaldo cifrado independiente:** `backup.js` exporta/importa JSON cifrado con una contraseña propia distinta de la maestra.
+- **Alarmas con bóveda bloqueada:** guarda únicamente `{ id, when }` sin cifrar, muestra una notificación genérica (*“Tienes un recordatorio”*) y encola `openLink`/`closeTab` hasta el desbloqueo.
+- **Sanitización DOM y logs:** `innerHTML` reemplazado por `createElement`/`textContent`/`replaceChildren` en `display.js`, `crudtask.js` (validación `http:`/`https:` y `rel="noopener noreferrer"`) y `userprofile.js`; eliminados los `console.log`/`console.warn` con datos descifrados, tareas, contraseñas o CSV.
+- **Permisos mínimos y CSP endurecida:** eliminados `host_permissions`, `content_scripts`, `scripting`, `activeTab` y la inyección de color en pestañas; `bookmarks` movido a `optional_permissions` bajo demanda en `autobookmark.js`; CSP `default-src 'self'; script-src 'self'; object-src 'none'; base-uri 'none'; img-src 'self'; connect-src 'none';`.
+
+### Correcciones
+- `destroyTask()` recarga todas las listas (`loadTasks()`) antes de borrar para no vaciar archivadas ni papelera.
+- `background.js` importa `userManager`, escucha `changes.users`, intercepta la alarma `__vault_auto_lock__` y corrige referencias TDZ a `browser`.
+- `alarm.js` evita reiniciar temporizadores/Pomodoro sin cambios, descarta fechas únicas pasadas y retorna temprano si no hay usuario activo.
+- `closeTabsByUrlPattern()` escapa caracteres especiales de RegExp antes de expandir `*`.
+- `password.js` corrige `getTasks('trashed')` → `getTasks('trash')` y `trashTask()` ahora asigna `currentTaskId`/`currentAction`.
+- Rota la dependencia circular `init.js` ↔ `storageuser.js` ↔ `userdata.js`.
+- `extOrWeb.js` evita `ReferenceError` cuando `chrome` no está definido.
+
+### Añadido y mejoras
+- **CSV seguro y robusto:** `papaparse` (`5.7.2`) empaquetado localmente en `js/vendor/`, `await` secuencial en `addTask`, validación de tamaño/filas/columnas/URLs, neutralización de fórmulas (`=`, `+`, `-`, `@`) y advertencia de exportación sin cifrar.
+- **Flujo de bóveda y avisos de seguridad:** pantallas `vaultSetupMenu` y `vaultUnlockMenu`, control de tiempo de auto-bloqueo, botón **Bloquear** y nota visible de límites de seguridad.
+- **UX (Paso 8):** popup ampliado a `360 px`, modo oscuro (`prefers-color-scheme: dark` + interruptor `themeMode`), creación rápida desde la pestaña actual (botón y atajo `Ctrl+Shift+Y` / `Command+Shift+Y`) y botón **Posponer 10 min** (*snooze*) en las notificaciones.
+- **Empaquetado y documentación:** `npm run build:zip` (`scripts/build-zip.mjs` → `dist/todo-recall-v1.0.0.zip`, 88 KB), política de privacidad bilingüe ([PRIVACY.md](PRIVACY.md), `docs/privacy-policy.html`), ficha de Chrome Web Store (`docs/store-listing.md`), checklist manual ([VERIFICATION.md](VERIFICATION.md)) y suite de **50/50 pruebas** en Vitest.
+
+---
+
+## [0.1.0] — 2024-12-09
+
+Versión inicial (proyecto final CS50x), archivada en la rama `release/v0.1.0` y el tag `v0.1.0`.  
+Documentación completa y lista de fallos conocidos: [docs/releases/v0.1.0.md](docs/releases/v0.1.0.md).

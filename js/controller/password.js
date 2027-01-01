@@ -5,6 +5,7 @@ import { displayTasks } from './display.js';
 import { getTranslation } from './lang.js';
 import { currentTaskId, currentAction, populateForm, displayTaskContent } from './crud/crudtask.js';
 import { showError } from './validate/validatetask.js';
+import { verifyPasswordHash } from '../model/storage/encrypt/encrypt.js';
 
 // Clear previous validations from a specific field
 function clearPasswordValidation(inputPasswordElement) {
@@ -15,34 +16,28 @@ function clearPasswordValidation(inputPasswordElement) {
     }
 }
 
-function validatePasswordInput(storedPassword, inputPasswordElement) {
+async function validatePasswordInput(passwordHashRecord, inputPasswordElement) {
     const inputPassword = inputPasswordElement.value.trim();
 
-    // Clear any previous validation
     clearPasswordValidation(inputPasswordElement);
 
-    // Check if the entered password matches the stored password
-    if (inputPassword === storedPassword) {
+    const isValid = await verifyPasswordHash(inputPassword, passwordHashRecord);
+    if (isValid) {
         inputPasswordElement.classList.add('success');
         return true;
-    } else {
-        inputPasswordElement.classList.add('error');
-        showError(inputPasswordElement, getTranslation('incorrectPassword'));
-        return false;
     }
+
+    inputPasswordElement.classList.add('error');
+    showError(inputPasswordElement, getTranslation('incorrectPassword'));
+    return false;
 }
 
 async function confirmPasswordAction() {
-    console.log('Confirming password...');
-
-    // Find the task in the available lists
     const task = taskManager.getTasks('tasks').find(t => t.id === currentTaskId) ||
-        await taskManager.getTasks('archived').find(t => t.id === currentTaskId) ||
-        await taskManager.getTasks('trashed').find(t => t.id === currentTaskId);
+        taskManager.getTasks('archived').find(t => t.id === currentTaskId) ||
+        taskManager.getTasks('trash').find(t => t.id === currentTaskId);
 
-    // Validate if the task exists and if the password is correct
-    if (task && validatePasswordInput(task.password, inputPassword)) {
-        console.log('Correct password');
+    if (task && await validatePasswordInput(task.passwordHash, inputPassword)) {
         switch (currentAction) {
             case 'view':
                 displayTaskContent(task);
@@ -62,7 +57,6 @@ async function confirmPasswordAction() {
                 showMenu('mainMenu');
         }
     } else {
-        console.log('Incorrect password');
         showError(inputPassword, getTranslation('incorrectPassword'));
         inputPassword.classList.add('error');
     }
@@ -79,8 +73,8 @@ function passwordExport(callback) {
         return;
     }
 
-    const newHandler = () => {
-        if (validatePasswordInput(currentUser.password, inputPassword)) {
+    const newHandler = async () => {
+        if (currentUser && await validatePasswordInput(currentUser.passwordHash, inputPassword)) {
             callback();
             showMenu('optionsMenu');
         } else {
@@ -98,14 +92,6 @@ function passwordListener() {
     confirmPasswordBtn.addEventListener('click', () => confirmPasswordAction());
     togglePasswordBtn.addEventListener('click', () => {
         inputPassword.type = inputPassword.type === 'password' ? 'text' : 'password';
-    });
-    inputPassword.addEventListener('input', () => {
-        const task = taskManager.getTasks('tasks').find(t => t.id === currentTaskId) ||
-            taskManager.getTasks('archived').find(t => t.id === currentTaskId) ||
-            taskManager.getTasks('trashed').find(t => t.id === currentTaskId);
-        if (task) {
-            validatePasswordInput(task.password, inputPassword);
-        }
     });
 }
 

@@ -4,6 +4,7 @@ import taskManager, { userManager } from '../init.js';
 
 export async function destroyTask(task) {
     try {
+        await taskManager.loadTasks();
         await taskManager.deleteTask(task.id);
 
         let currentUser = await userManager.getCurrentUser();

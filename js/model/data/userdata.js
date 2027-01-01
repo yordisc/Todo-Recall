@@ -1,12 +1,11 @@
 // model/data/userdata.js
-import { addTaskStatsUser, destroyTaskStatsUser, storageResetStatsUser, updateStatsUser } from '../init.js';
 
 export default class UserData {
     constructor({
         id,
         active = false,
         username,
-        password,
+        passwordHash = null,
         lastAlarm = null,
         stats = {
             createdTasks: 0,
@@ -20,36 +19,33 @@ export default class UserData {
         this.id = id;
         this.active = active;
         this.username = username;
-        this.password = password;
+        // Plaintext passwords are never stored on UserData instances
+        this.passwordHash = passwordHash;
         this.lastAlarm = lastAlarm;
         this.stats = stats;
         this.settings = settings;
     }
 
-    setLastAlarm() {
-        this.lastAlarm = new Date().toLocaleString();
+    setLastAlarm(timestamp = new Date().toISOString()) {
+        this.lastAlarm = timestamp;
     }
 
     addTaskStats() {
-        addTaskStatsUser();
+        import('../init.js').then((m) => m.addTaskStatsUser());
         this.updateStats();
-        console.log('Task stats added');
     }
 
     destroyTaskStats() {
-        destroyTaskStatsUser();
+        import('../init.js').then((m) => m.destroyTaskStatsUser());
         this.updateStats();
-        console.log('Task stats destroy');
     }
 
     storageResetStats() {
-        storageResetStatsUser();
-        console.log('Stats Reset');
+        import('../init.js').then((m) => m.storageResetStatsUser());
     }
 
     updateStats() {
-        updateStatsUser();
-        console.log('Task stats updated');
+        import('../init.js').then((m) => m.updateStatsUser());
     }
 
     updateSettings(newSettings) {
@@ -61,7 +57,7 @@ export default class UserData {
             id: this.id,
             active: this.active,
             username: this.username,
-            password: this.password,
+            passwordHash: this.passwordHash,
             lastAlarm: this.lastAlarm,
             stats: { ...this.stats },
             settings: { ...this.settings }

@@ -1,0 +1,19 @@
+# Dependencies
+node_modules/
+
+# Build & packaging
+dist/
+*.zip
+
+# Test & coverage
+coverage/
+
+# Logs
+*.log
+npm-debug.log*
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

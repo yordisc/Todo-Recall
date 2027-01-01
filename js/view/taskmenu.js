@@ -4,6 +4,7 @@ const mainMenu = `
     <h1 id="mainMenuTitle" class="menu-title" translate="mainMenuTitle">Main Menu</h1>
     <div id="buttonsContainer">
         <button id="searchBtn" translate="searchBtn">🔍</button>
+        <button id="quickTabTaskBtn" title="Crear tarea desde la pestaña actual (Ctrl+Shift+Y)">📎</button>
         <button id="archiveBtn" translate="archiveBtn">📂</button>
         <button id="trashBtn" translate="trashBtn">🗑️</button>
         <button id="settingsBtn" translate="settingsBtn">⚙️</button>
@@ -108,19 +109,28 @@ const optionsMenu = `
     <label for="languageSelect" translate="languageSelect">Select Language:</label>
     <select id="languageSelect" translate="languageSelect">
     </select>
+    <label for="darkModeToggle">
+        <input type="checkbox" id="darkModeToggle">
+        <span>Modo oscuro</span>
+    </label>
+    <label for="autoLockMinutesInput">Bloqueo automático (minutos):</label>
+    <input type="number" id="autoLockMinutesInput" min="1" max="1440" step="1" value="15">
     <div id="buttonsContainer">
         <button id="profileUserBtn" translate="profileUser"> profile </button>
+        <button id="lockVaultBtn">Bloquear</button>
     </div>
     <div id="buttonsContainer">
         <button id="importCsvBtn" translate="importCsvBtn">Import CSV</button>
         <button id="exportCsvBtn" translate="exportCsvBtn">Export CSV</button>
     </div>
+    <p class="security-limits-note">
+        Si olvidas tu contraseña maestra, tus datos no se pueden recuperar. El cifrado no protege frente a un equipo con malware mientras la extensión está desbloqueada.
+    </p>
     <div id="buttonsContainer">
         <button id="backoption" translate="backBtn">Back</button>
     </div>
-    <div style="text-align: center;">
-        <a href="https://www.linkedin.com/in/yordiscujar/" target="_blank"><strong><em>Yordis E. Cujar M.</em></strong></a> for 
-        <a href="https://cs50.harvard.edu/x/2024/" target="_blank"><strong><em>CS50x-2024</em></strong></a>.
+    <div class="text-center">
+        <a href="https://www.linkedin.com/in/yordiscujar/" target="_blank" rel="noopener noreferrer"><strong><em>Yordis E. Cujar M.</em></strong></a>
     </div>
 
 </div>
