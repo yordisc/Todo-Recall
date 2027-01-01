@@ -43,9 +43,9 @@ Plan de acción basado en `plan-todo-recall.md` y adaptado a la rama `feat/v1-im
 - [x] Soportar cambio de contraseña maestra re-cifrando únicamente la clave de datos.
 
 ### Paso 4B · Sesión en memoria, bloqueo automático y `StorageWrapper`
-- [ ] Mantener la clave desbloqueada únicamente en `chrome.storage.session` (memoria).
-- [ ] Implementar bloqueo manual y bloqueo automático configurable por inactividad (15 min por defecto).
-- [ ] Actualizar `js/model/storage/storagewrapper.js` para usar `ensureInitializedEncryption()` y rechazar lecturas/escrituras cifradas cuando la bóveda esté bloqueada (sin caer a texto plano).
+- [x] Mantener la clave desbloqueada únicamente en `chrome.storage.session` (memoria).
+- [x] Implementar bloqueo manual y bloqueo automático configurable por inactividad (15 min por defecto).
+- [x] Actualizar `js/model/storage/storagewrapper.js` para usar `ensureInitializedEncryption()` y rechazar lecturas/escrituras cifradas cuando la bóveda esté bloqueada (sin caer a texto plano).
 
 ### Paso 4C · Flujo de usuarios, eliminación de `default` y contraseñas de tareas
 - [ ] Eliminar usuario/contraseña `default` en `js/model/storage/storageuser.js` y dejar de guardar/comparar contraseñas en texto plano en `userdata.js` y `password.js`.

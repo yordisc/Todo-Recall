@@ -3,6 +3,7 @@
 import { checkIfExtensionOrWeb } from '../extension/extOrWeb.js';
 import { userManager } from '../init.js';
 import { setupAlarms, removeOldAlarms, handleAlarm } from './alarm.js';
+import { isAutoLockAlarm, lockVault, clearAutoLockAlarm } from '../storage/encrypt/session.js';
 
 const ext = typeof globalThis.chrome !== 'undefined' ? globalThis.chrome : globalThis.browser;
 const { environment, browserName } = checkIfExtensionOrWeb();
@@ -15,6 +16,7 @@ ext.runtime.onInstalled.addListener(async () => {
 
 ext.runtime.onStartup.addListener(async () => {
     console.log('Alarms assigned');
+    await clearAutoLockAlarm();
     await setupAlarms();
 });
 
@@ -37,4 +39,10 @@ ext.storage.onChanged.addListener(async (changes, area) => {
     }
 });
 
-ext.alarms.onAlarm.addListener(handleAlarm);
+ext.alarms.onAlarm.addListener(async (alarm) => {
+    if (isAutoLockAlarm(alarm)) {
+        await lockVault();
+        return;
+    }
+    await handleAlarm(alarm);
+});
