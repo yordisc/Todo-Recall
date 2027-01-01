@@ -70,9 +70,9 @@ Plan de acción basado en `plan-todo-recall.md` y adaptado a la rama `feat/v1-im
 - [ ] Revisión manual en DevTools de Chrome siguiendo `VERIFICATION.md` (sin títulos, URLs ni contraseñas en claro en storage).
 
 ## Paso 7 · Empaquetado y publicación v1.0 (sin anuncios)
-- [ ] Script de build/ZIP que incluya solo los archivos de la extensión.
-- [ ] Publicar política de privacidad (GitHub Pages o Netlify).
-- [ ] Preparar capturas, icono de 128 px, descripciones ES/EN y justificación de permisos.
+- [x] Script de build/ZIP que incluya solo los archivos de la extensión (`scripts/build-zip.mjs`, `npm run build:zip` → `dist/todo-recall-v1.0.0.zip`, 85 KB).
+- [ ] Publicar política de privacidad en GitHub Pages o Netlify (archivos listos en `PRIVACY.md` y `docs/privacy-policy.html`).
+- [ ] Preparar capturas y enviar ficha ES/EN + justificación de permisos (textos listos en `docs/store-listing.md`, `src/icon128.png` verificado 128×128).
 - [ ] Registrar cuenta en Chrome Web Store (5 USD) y enviar v1.0.
 
 ## Paso 8 · Mejoras de producto (v1.0.x)
