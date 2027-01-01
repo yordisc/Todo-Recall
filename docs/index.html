@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Política de Privacidad / Privacy Policy — ToDo Recall</title>
+  <style>
+    :root { color-scheme: light dark; }
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      max-width: 760px;
+      margin: 2rem auto;
+      padding: 0 1.25rem 3rem;
+      line-height: 1.6;
+    }
+    h1, h2 { line-height: 1.25; }
+    hr { margin: 2.5rem 0; border: 0; border-top: 1px solid currentColor; opacity: 0.2; }
+    code { font-size: 0.92em; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Política de Privacidad · Privacy Policy — ToDo Recall</h1>
+    <p><strong>Última actualización / Last updated:</strong> 1 de enero de 2027<br>
+    <strong>Desarrollador / Developer:</strong> Yordis E. Cujar M.<br>
+    <strong>Versión / Version:</strong> 1.0.1 (sin anuncios ni servidores externos)</p>
+
+    <section lang="es">
+      <h2>Español</h2>
+      <p>ToDo Recall funciona de forma <strong>local y privada</strong>. Todos tus datos de tareas, descripciones, URLs y perfiles se guardan únicamente en tu navegador (<code>chrome.storage.local</code>) cifrados localmente con <strong>AES-GCM-256</strong> y una clave derivada de tu contraseña maestra mediante <strong>PBKDF2-SHA-256</strong> (600.000 iteraciones y sal aleatoria).</p>
+      <ul>
+        <li>La clave desbloqueada solo se mantiene en memoria temporal (<code>chrome.storage.session</code>) y se borra al bloquear, tras el tiempo de inactividad configurado o al cerrar el navegador.</li>
+        <li>Fuera del cifrado solo quedan metadatos mínimos: idioma, color, tiempo de bloqueo, parámetros públicos de envolvente criptográfica y el calendario mínimo de alarmas (<code>{ id, when }</code>).</li>
+        <li>La versión 1.0.1 <strong>no</strong> envía datos a servidores, <strong>no</strong> usa analíticas ni rastreadores, <strong>no</strong> muestra anuncios y <strong>no</strong> inyecta código en páginas web.</li>
+        <li>Permisos: <code>storage</code>, <code>alarms</code>, <code>notifications</code>, <code>tabs</code> y <code>bookmarks</code> (opcional, pedido solo al interactuar con el campo de URL).</li>
+        <li>Límites: si olvidas la contraseña maestra, los datos no se pueden recuperar; el cifrado no protege de malware con la extensión desbloqueada; exportar a CSV genera un archivo sin cifrar.</li>
+      </ul>
+      <p>Contacto: <a href="https://github.com/yordisc/Todo-Recall">github.com/yordisc/Todo-Recall</a> · <a href="https://github.com/yordisc/Todo-Recall/blob/main/help/es.md">Guía de Ayuda</a></p>
+    </section>
+
+    <hr>
+
+    <section lang="en">
+      <h2>English</h2>
+      <p>ToDo Recall runs <strong>locally and privately</strong>. All tasks, descriptions, URLs, and profiles stay solely inside your browser (<code>chrome.storage.local</code>), encrypted locally with <strong>AES-GCM-256</strong> and a key derived from your master password via <strong>PBKDF2-SHA-256</strong> (600,000 iterations and random salt).</p>
+      <ul>
+        <li>The unlocked key resides only in temporary session memory (<code>chrome.storage.session</code>) and is cleared on lock, inactivity timeout, or browser restart.</li>
+        <li>Only minimal non-sensitive metadata stays unencrypted: language, theme color, auto-lock timeout, public key-wrapping parameters, and minimal alarm schedules (<code>{ id, when }</code>).</li>
+        <li>Version 1.0.1 sends <strong>no</strong> data to servers, includes <strong>no</strong> analytics, trackers, or ads, and injects <strong>no</strong> code into visited web pages.</li>
+        <li>Permissions: <code>storage</code>, <code>alarms</code>, <code>notifications</code>, <code>tabs</code>, and optional <code>bookmarks</code> (requested only when you interact with the URL input).</li>
+        <li>Limitations: forgotten master passwords cannot be recovered; local encryption does not protect against malware while unlocked; CSV exports are unencrypted.</li>
+      </ul>
+      <p>Contact: <a href="https://github.com/yordisc/Todo-Recall">github.com/yordisc/Todo-Recall</a> · <a href="https://github.com/yordisc/Todo-Recall/blob/main/help/en.md">Help Guide</a></p>
+    </section>
+  </main>
+</body>
+</html>

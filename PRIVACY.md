@@ -2,7 +2,7 @@
 
 **Última actualización / Last updated:** 1 de enero de 2027  
 **Responsable / Developer:** Yordis E. Cujar M.  
-**Versión cubierta / Covered version:** 1.0.0 (sin anuncios ni servidores externos)
+**Versión cubierta / Covered version:** 1.0.1 (sin anuncios ni servidores externos)
 
 ---
 
