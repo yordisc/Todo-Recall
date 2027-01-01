@@ -1,25 +1,21 @@
 {
   "manifest_version": 3,
   "name": "ToDo Recall",
-  "version": "0.1.0",
-  "description": "A task management extension to manage and retrieve tasks made as a final project for CS50x by Yordis Cujar.",
+  "version": "1.0.0",
+  "description": "Manage tasks, reminders, Pomodoro timers, and tab actions privately with local encryption.",
   "icons": {
     "16": "src/icon16.png",
     "48": "src/icon48.png",
     "128": "src/icon128.png"
   },
   "permissions": [
-    "bookmarks",
     "notifications",
     "alarms",
     "tabs",
-    "activeTab",
-    "storage",
-    "scripting"
+    "storage"
   ],
-  "host_permissions": [
-    "http://*/*",
-    "https://*/*"
+  "optional_permissions": [
+    "bookmarks"
   ],
   "background": {
     "service_worker": "js/model/background/background.js",
@@ -33,13 +29,7 @@
       "128": "src/icon128.png"
     }
   },
-  "content_scripts": [
-    {
-        "matches": ["<all_urls>"],
-        "css": ["css/styles/color.css"]
-    }
-],
   "content_security_policy": {
-    "extension_pages": "script-src 'self'; object-src 'self';"
+    "extension_pages": "default-src 'self'; script-src 'self'; object-src 'none'; base-uri 'none'; img-src 'self'; connect-src 'none';"
   }
 }

@@ -3,7 +3,7 @@
 import TaskData from '../data/taskdata.js';
 import taskManager, { userManager } from '../init.js';
 import { destroyTask } from './destroytask.js';
-import { createNotification, createLockedNotification, changeTabColorBeforeNotification } from './notification.js';
+import { createNotification, createLockedNotification } from './notification.js';
 import { executeTaskAction, rescheduleTask, reschedulePomodoroTask } from './managertask.js';
 import { isVaultUnlocked } from '../storage/encrypt/encrypt.js';
 import { restoreSessionKey } from '../storage/encrypt/session.js';
@@ -241,23 +241,19 @@ export async function handleAlarm(alarm) {
             console.error('No current user available');
         }
 
-        await changeTabColorBeforeNotification(task);
+        await createNotification(task);
+        await executeTaskAction(task);
 
-        setTimeout(async () => {
-            await createNotification(task);
-            await executeTaskAction(task);
-
-            if (task.destroy) {
-                await destroyTask(task);
-                await removeAlarmSchedule(task.id);
-            } else if (task.pomodoro) {
-                await reschedulePomodoroTask(task);
-            } else if (!task.timer.includes('T')) {
-                await rescheduleTask(task);
-            } else {
-                await removeAlarmSchedule(task.id);
-            }
-        }, 3000);
+        if (task.destroy) {
+            await destroyTask(task);
+            await removeAlarmSchedule(task.id);
+        } else if (task.pomodoro) {
+            await reschedulePomodoroTask(task);
+        } else if (!task.timer.includes('T')) {
+            await rescheduleTask(task);
+        } else {
+            await removeAlarmSchedule(task.id);
+        }
     } catch (error) {
         console.error('Error handling alarm:', error);
     }

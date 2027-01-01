@@ -21,3 +21,48 @@
     --menu-bg-color: #ffffff;
     --menu-text-color: #333333;
 }
+
+.task-color-default {
+    background-color: var(--menu-bg-color);
+    color: var(--menu-text-color);
+}
+
+.task-color-yellow {
+    background-color: var(--yellow-bg-color);
+    color: var(--yellow-text-color);
+}
+
+.task-color-blue {
+    background-color: var(--blue-bg-color);
+    color: var(--blue-text-color);
+}
+
+.task-color-red {
+    background-color: var(--red-bg-color);
+    color: var(--red-text-color);
+}
+
+.task-color-green {
+    background-color: var(--green-bg-color);
+    color: var(--green-text-color);
+}
+
+.task-color-purple {
+    background-color: var(--purple-bg-color);
+    color: var(--purple-text-color);
+}
+
+.task-color-orange {
+    background-color: var(--orange-bg-color);
+    color: var(--orange-text-color);
+}
+
+.task-color-white {
+    background-color: var(--white-bg-color);
+    color: var(--white-text-color);
+}
+
+.task-color-black {
+    background-color: var(--black-bg-color);
+    color: var(--black-text-color);
+}

@@ -124,9 +124,8 @@ const optionsMenu = `
     <div id="buttonsContainer">
         <button id="backoption" translate="backBtn">Back</button>
     </div>
-    <div style="text-align: center;">
-        <a href="https://www.linkedin.com/in/yordiscujar/" target="_blank"><strong><em>Yordis E. Cujar M.</em></strong></a> for 
-        <a href="https://cs50.harvard.edu/x/2024/" target="_blank"><strong><em>CS50x-2024</em></strong></a>.
+    <div class="text-center">
+        <a href="https://www.linkedin.com/in/yordiscujar/" target="_blank" rel="noopener noreferrer"><strong><em>Yordis E. Cujar M.</em></strong></a>
     </div>
 
 </div>

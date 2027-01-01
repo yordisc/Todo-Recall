@@ -58,12 +58,12 @@ Plan de acción basado en `plan-todo-recall.md` y adaptado a la rama `feat/v1-im
 - [x] Alarmas con bóveda bloqueada: guardar solo `{ id, when }` sin cifrar, mostrar notificación genérica (“Tienes un recordatorio”) y encolar `openLink`/`closeTab` hasta el desbloqueo (`alarm.js`, `notification.js`, `vault.js`).
 
 ## Paso 5 · Permisos mínimos, CSP y limpieza de manifiestos
-- [ ] Eliminar `changeTabColorBeforeNotification()` y `getColorsFromCSS()` en `js/model/background/notification.js`.
-- [ ] En `manifest.json` y `manifest/chrome/manifest.json`: quitar `host_permissions`, `content_scripts`, `scripting` y `activeTab`; mantener `alarms`, `storage`, `notifications` y `tabs`; mover `bookmarks` a `optional_permissions`.
-- [ ] Pedir permiso `bookmarks` bajo demanda en `js/controller/autobookmark.js`.
-- [ ] Endurecer CSP (`default-src 'self'; script-src 'self'; object-src 'none'; base-uri 'none'; img-src 'self'; connect-src 'none'`).
-- [ ] Actualizar descripción (sin mención a CS50x) y subir versión a `1.0.0`.
-- [ ] Mover estilos en línea a CSS (`js/view/taskmenu.js`, `js/controller/display.js`).
+- [x] Eliminar `changeTabColorBeforeNotification()` y `getColorsFromCSS()` en `js/model/background/notification.js` (y su llamada en `alarm.js`).
+- [x] En `manifest.json` y `manifest/chrome/manifest.json`: quitar `host_permissions`, `content_scripts`, `scripting` y `activeTab`; mantener `alarms`, `storage`, `notifications` y `tabs`; mover `bookmarks` a `optional_permissions`.
+- [x] Pedir permiso `bookmarks` bajo demanda en `js/controller/autobookmark.js`.
+- [x] Endurecer CSP (`default-src 'self'; script-src 'self'; object-src 'none'; base-uri 'none'; img-src 'self'; connect-src 'none'`).
+- [x] Actualizar descripción (sin mención a CS50x) y subir versión a `1.0.0`.
+- [x] Mover estilos en línea a CSS (`js/view/taskmenu.js`, `js/controller/display.js`, `js/controller/autobookmark.js`).
 
 ## Paso 6 · Pruebas automatizadas y verificación
 - [ ] Pruebas con Vitest para cifrado, bloqueo, migración, CSV malicioso, alarmas y `destroyTask`.

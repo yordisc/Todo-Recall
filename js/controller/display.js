@@ -4,14 +4,12 @@ import { resetFormTask } from './crud/crudtask.js';
 import { resetFormUser } from './crud/cruduser.js';
 import { getTranslation } from './lang.js';
 
+const SAFE_TASK_COLORS = new Set(['yellow', 'blue', 'red', 'green', 'purple', 'orange', 'white', 'black', 'default']);
+
 export function createTaskItem(task, actions = []) {
     const taskItem = document.createElement('li');
-    const style = getComputedStyle(document.documentElement);
-    const bgColor = style.getPropertyValue(`--${task.color}-bg-color`);
-    const textColor = style.getPropertyValue(`--${task.color}-text-color`);
-
-    taskItem.style.backgroundColor = bgColor;
-    taskItem.style.color = textColor;
+    const colorKey = SAFE_TASK_COLORS.has(task.color) ? task.color : 'default';
+    taskItem.classList.add(`task-color-${colorKey}`);
 
     const titleSpan = document.createElement('span');
     titleSpan.tabIndex = 0;

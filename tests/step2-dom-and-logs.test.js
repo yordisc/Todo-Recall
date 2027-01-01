@@ -5,9 +5,15 @@ import { resolve } from 'node:path';
 function createFakeElement(tagName) {
     const children = [];
     let innerHtmlSetterCalled = false;
+    const classes = new Set();
     const el = {
         tagName: tagName.toUpperCase(),
         className: '',
+        classList: {
+            add: (...names) => names.forEach((n) => classes.add(n)),
+            remove: (...names) => names.forEach((n) => classes.delete(n)),
+            contains: (name) => classes.has(name),
+        },
         tabIndex: 0,
         dataset: {},
         style: {},
