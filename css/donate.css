@@ -1,0 +1,121 @@
+:root {
+    color-scheme: light dark;
+}
+
+body {
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    margin: 0;
+    padding: 2rem 1rem 3rem;
+    line-height: 1.55;
+    background: Canvas;
+    color: CanvasText;
+}
+
+.donate-page {
+    max-width: 560px;
+    margin: 0 auto;
+    text-align: center;
+}
+
+.brand-header {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.65rem;
+    margin-bottom: 0.5rem;
+}
+
+.brand-header img {
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+}
+
+h1 {
+    font-size: 1.6rem;
+    margin: 0;
+}
+
+.subtitle {
+    margin: 0.5rem 0 1.25rem;
+    opacity: 0.85;
+}
+
+.qr-card {
+    border: 1px solid rgba(128, 128, 128, 0.35);
+    border-radius: 16px;
+    padding: 1.25rem;
+    margin: 1rem auto;
+    background: rgba(128, 128, 128, 0.06);
+}
+
+.qr-image {
+    width: 100%;
+    max-width: 320px;
+    height: auto;
+    border-radius: 12px;
+    display: block;
+    margin: 0 auto 1rem;
+}
+
+.binance-id-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    margin: 0.5rem 0;
+}
+
+.binance-id {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 1rem;
+    font-weight: 700;
+    padding: 0.3rem 0.65rem;
+    border-radius: 8px;
+    border: 1px solid rgba(240, 185, 11, 0.65);
+    background: rgba(240, 185, 11, 0.14);
+}
+
+.copy-btn {
+    padding: 0.38rem 0.8rem;
+    border-radius: 8px;
+    border: 1px solid #d4a100;
+    background: #f0b90b;
+    color: #181a20;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.copy-btn:hover {
+    filter: brightness(0.95);
+}
+
+.copy-status {
+    min-height: 1.2em;
+    font-size: 0.85rem;
+    margin: 0.35rem 0 0;
+    opacity: 0.85;
+}
+
+.note {
+    font-size: 0.88rem;
+    opacity: 0.8;
+    margin-top: 0.75rem;
+}
+
+.links-section {
+    margin-top: 1.5rem;
+    padding-top: 1rem;
+    border-top: 1px solid rgba(128, 128, 128, 0.25);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem 1.1rem;
+    justify-content: center;
+    font-size: 0.92rem;
+}
+
+.links-section a {
+    color: inherit;
+    text-decoration: underline;
+}

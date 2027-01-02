@@ -59,6 +59,10 @@ const profileUserMenu = `
         <div id="buttonsContainer">
             <button id="backProfileBtn" translate="backBtn" translate-title="helpBackBtn" title="Go back without saving changes.">Back</button>
             <button id="resetDefaultBtn" translate="resetDefaultBtn" translate-title="helpResetDefaultBtn" title="Reset language and menu color to defaults.">Reset to Default</button>
+        </div>
+        <div class="text-center footer-links">
+            <a id="profileDonateLink" class="donate-link" href="./donate.html" target="_blank" rel="noopener noreferrer" translate="donateLabel" translate-title="donateTitle" title="Support ToDo Recall with a voluntary donation via Binance Pay.">Donate (Binance)</a>
+        </div>
     </div>
 </div>
 `;
@@ -94,8 +98,9 @@ const vaultSetupMenu = `
     <div id="buttonsContainer">
         <button id="vaultSetupBtn" translate="vaultSetupBtn">Create Vault</button>
     </div>
-    <div class="text-center">
+    <div class="text-center footer-links">
         <a id="vaultSetupHelpLink" data-help-link class="help-link" href="https://github.com/yordisc/Todo-Recall/blob/main/help/en.md" target="_blank" rel="noopener noreferrer" translate="helpGuideLabel" translate-title="helpGuideTitle" title="Open the ToDo Recall help guide in your current language.">Help Guide</a>
+        <a id="vaultSetupDonateLink" class="donate-link" href="./donate.html" target="_blank" rel="noopener noreferrer" translate="donateLabel" translate-title="donateTitle" title="Support ToDo Recall with a voluntary donation via Binance Pay.">Donate (Binance)</a>
     </div>
 </div>
 `;
@@ -114,8 +119,9 @@ const vaultUnlockMenu = `
     <div id="buttonsContainer">
         <button id="vaultUnlockBtn" translate="vaultUnlockBtn">Unlock</button>
     </div>
-    <div class="text-center">
+    <div class="text-center footer-links">
         <a id="vaultUnlockHelpLink" data-help-link class="help-link" href="https://github.com/yordisc/Todo-Recall/blob/main/help/en.md" target="_blank" rel="noopener noreferrer" translate="helpGuideLabel" translate-title="helpGuideTitle" title="Open the ToDo Recall help guide in your current language.">Help Guide</a>
+        <a id="vaultUnlockDonateLink" class="donate-link" href="./donate.html" target="_blank" rel="noopener noreferrer" translate="donateLabel" translate-title="donateTitle" title="Support ToDo Recall with a voluntary donation via Binance Pay.">Donate (Binance)</a>
     </div>
 </div>
 `;

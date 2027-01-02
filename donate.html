@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ToDo Recall — Welcome &amp; Support (Binance)</title>
+    <link rel="icon" href="./src/icon16.png" type="image/png">
+    <link rel="stylesheet" href="./css/donate.css">
+</head>
+<body>
+    <main class="donate-page">
+        <div class="brand-header">
+            <img src="./src/icon48.png" alt="ToDo Recall">
+            <h1>ToDo Recall</h1>
+        </div>
+        <p class="subtitle">
+            Gracias por usar <strong>ToDo Recall</strong> (sin anuncios, cifrado local y privado).<br>
+            Thank you for using <strong>ToDo Recall</strong> (ad-free, locally encrypted, and private).
+        </p>
+
+        <section class="qr-card" aria-label="Binance Pay Donation">
+            <h2>Apoya el proyecto · Support the project</h2>
+            <p>
+                Si la extensión te resulta útil, puedes dejar un donativo <strong>voluntario</strong> escaneando este QR con la app de <strong>Binance</strong>.<br>
+                If you find this extension useful, you can send a <strong>voluntary</strong> tip by scanning this QR with the <strong>Binance</strong> app.
+            </p>
+            <img class="qr-image" src="./src/donate-binance-qr.png" alt="Binance Pay QR code for yordisc">
+            <div class="binance-id-row">
+                <span>Binance:</span>
+                <span id="binancePayId" class="binance-id">yordisc</span>
+                <button id="copyBinanceIdBtn" class="copy-btn" type="button">Copy / Copiar</button>
+            </div>
+            <p id="copyStatus" class="copy-status" role="status" aria-live="polite"></p>
+            <p class="note">
+                Las donaciones son 100% opcionales. Todas las funciones de ToDo Recall son gratuitas y funcionan sin conexión.<br>
+                Donations are 100% optional. Every ToDo Recall feature is free and works offline.
+            </p>
+        </section>
+
+        <nav class="links-section" aria-label="Links">
+            <a href="https://yordisc.github.io/Todo-Recall/privacy-policy.html" target="_blank" rel="noopener noreferrer">Política de Privacidad / Privacy Policy</a>
+            <a href="https://yordisc.github.io/Todo-Recall/donate.html" target="_blank" rel="noopener noreferrer">Enlace público / Public donation link</a>
+            <a href="https://github.com/yordisc/Todo-Recall/blob/main/help/es.md" target="_blank" rel="noopener noreferrer">Ayuda (ES)</a>
+            <a href="https://github.com/yordisc/Todo-Recall/blob/main/help/en.md" target="_blank" rel="noopener noreferrer">Help (EN)</a>
+            <a href="https://github.com/yordisc/Todo-Recall" target="_blank" rel="noopener noreferrer">GitHub</a>
+        </nav>
+    </main>
+    <script type="module" src="./js/controller/donate.js"></script>
+</body>
+</html>

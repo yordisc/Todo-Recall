@@ -58,3 +58,20 @@ div {
     text-decoration: underline;
     margin: 0.25em 0;
 }
+
+.footer-links {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 0.35em 1em;
+    margin: 0.5em 0;
+}
+
+.donate-link {
+    display: inline-block;
+    font-size: 0.88em;
+    font-weight: 600;
+    text-decoration: underline;
+    margin: 0.2em 0;
+}

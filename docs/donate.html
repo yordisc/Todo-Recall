@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Apoyar / Donate — ToDo Recall (Binance)</title>
+  <style>
+    :root { color-scheme: light dark; }
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      max-width: 600px;
+      margin: 2rem auto;
+      padding: 0 1.25rem 3rem;
+      line-height: 1.6;
+      text-align: center;
+    }
+    .qr-card {
+      border: 1px solid rgba(128, 128, 128, 0.35);
+      border-radius: 16px;
+      padding: 1.25rem;
+      margin: 1.25rem auto;
+      background: rgba(128, 128, 128, 0.06);
+    }
+    .qr-image {
+      width: 100%;
+      max-width: 340px;
+      height: auto;
+      border-radius: 12px;
+      display: block;
+      margin: 0 auto 1rem;
+    }
+    .binance-id {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-weight: 700;
+      padding: 0.25rem 0.65rem;
+      border-radius: 8px;
+      border: 1px solid rgba(240, 185, 11, 0.65);
+      background: rgba(240, 185, 11, 0.14);
+    }
+    .note {
+      font-size: 0.9rem;
+      opacity: 0.8;
+    }
+    nav {
+      margin-top: 1.5rem;
+      padding-top: 1rem;
+      border-top: 1px solid rgba(128, 128, 128, 0.25);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem 1.1rem;
+      justify-content: center;
+      font-size: 0.92rem;
+    }
+    nav a { color: inherit; text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Apoyar / Donate — ToDo Recall</h1>
+    <p>
+      ToDo Recall es gratuito, privado y <strong>sin anuncios</strong>.<br>
+      ToDo Recall is free, private, and <strong>ad-free</strong>.
+    </p>
+
+    <section class="qr-card" aria-label="Binance Pay Donation">
+      <p>
+        Escanea este código QR con la app de <strong>Binance</strong> para enviar un donativo voluntario.<br>
+        Scan this QR code with the <strong>Binance</strong> app to send a voluntary tip.
+      </p>
+      <img class="qr-image" src="./assets/donate-binance-qr.png" alt="Binance Pay QR code for yordisc">
+      <p>Binance: <span class="binance-id">yordisc</span></p>
+      <p class="note">
+        Las donaciones son 100% opcionales. · Donations are 100% optional.
+      </p>
+    </section>
+
+    <nav aria-label="Links">
+      <a href="./privacy-policy.html">Política de Privacidad / Privacy Policy</a>
+      <a href="https://github.com/yordisc/Todo-Recall/blob/main/help/es.md">Ayuda (ES)</a>
+      <a href="https://github.com/yordisc/Todo-Recall/blob/main/help/en.md">Help (EN)</a>
+      <a href="https://github.com/yordisc/Todo-Recall">GitHub</a>
+    </nav>
+  </main>
+</body>
+</html>

@@ -35,8 +35,8 @@ ToDo Recall es una extensión de navegador diseñada para funcionar de forma **l
 - El cifrado local no protege frente a malware o acceso físico a un equipo comprometido mientras la extensión está desbloqueada.
 - Si decides exportar un **CSV**, el archivo se guarda **sin cifrar** en tu equipo (la extensión muestra una advertencia previa).
 
-### 6. Cambios futuros
-Si en una versión posterior (por ejemplo v1.1) se añadiera algún componente opcional como un aviso patrocinado obtenido desde un servidor propio, esta política y la ficha de Chrome Web Store se actualizarán **antes** de publicar la actualización.
+### 6. Donaciones voluntarias y cambios futuros
+ToDo Recall **no** muestra anuncios ni incluye redes publicitarias. Solo ofrece enlaces opcionales para donativos voluntarios vía Binance Pay (`https://yordisc.github.io/Todo-Recall/donate.html`), sin enviar datos personales ni realizar seguimiento. Cualquier cambio futuro de privacidad se reflejará aquí antes de publicar la actualización.
 
 ### 7. Contacto
 Para dudas sobre privacidad, abre un *issue* en [github.com/yordisc/Todo-Recall](https://github.com/yordisc/Todo-Recall).
@@ -72,8 +72,8 @@ ToDo Recall is a browser extension built to operate **locally and privately**. I
 - Local encryption cannot protect against malware on a compromised device while the extension is unlocked.
 - Exporting to **CSV** writes an **unencrypted** file to your device (with an explicit confirmation warning beforehand).
 
-### 6. Future changes
-If a future release (e.g., v1.1) introduces optional network features such as self-hosted sponsored text, this policy and the Chrome Web Store listing will be updated prior to release.
+### 6. Voluntary donations and future changes
+ToDo Recall shows **no** ads and includes **no** ad networks. It only offers optional links for voluntary Binance Pay donations (`https://yordisc.github.io/Todo-Recall/donate.html`), with no personal data transmission or tracking. Any future privacy change will be documented here prior to release.
 
 ### 7. Contact
 For privacy questions, open an issue at [github.com/yordisc/Todo-Recall](https://github.com/yordisc/Todo-Recall).

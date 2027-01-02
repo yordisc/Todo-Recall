@@ -11,7 +11,9 @@ const { environment, browserName } = checkIfExtensionOrWeb();
 
 console.log(`Background script is running in ${browserName} on ${environment}...`);
 
-export const PRIVACY_POLICY_URL = 'https://yordisc.github.io/Todo-Recall/';
+export const PRIVACY_POLICY_URL = 'https://yordisc.github.io/Todo-Recall/privacy-policy.html';
+export const DONATE_PUBLIC_URL = 'https://yordisc.github.io/Todo-Recall/donate.html';
+export const DONATE_PAGE_PATH = 'donate.html';
 
 function isVaultLockedError(error) {
     return Boolean(error?.message && error.message.includes('Vault is locked'));
@@ -20,9 +22,12 @@ function isVaultLockedError(error) {
 ext.runtime.onInstalled.addListener(async (details) => {
     if (details?.reason === 'install' && ext.tabs?.create) {
         try {
-            await ext.tabs.create({ url: PRIVACY_POLICY_URL });
+            const installUrl = typeof ext.runtime?.getURL === 'function'
+                ? ext.runtime.getURL(DONATE_PAGE_PATH)
+                : DONATE_PUBLIC_URL;
+            await ext.tabs.create({ url: installUrl });
         } catch (error) {
-            console.error('Error opening privacy policy page:', error);
+            console.error('Error opening welcome/donation page:', error);
         }
     }
     await setupAlarms();

@@ -183,5 +183,7 @@
     "helpRegisterBtn": "Crea un perfil de usuario local.",
     "helpLoginBtn": "Inicia sesión en tu perfil de usuario local.",
     "helpGuideLabel": "Guía de Ayuda",
-    "helpGuideTitle": "Abre la guía de ayuda de ToDo Recall en tu idioma actual."
+    "helpGuideTitle": "Abre la guía de ayuda de ToDo Recall en tu idioma actual.",
+    "donateLabel": "Apoyar (Binance)",
+    "donateTitle": "Apoya el desarrollo de ToDo Recall con un donativo voluntario vía Binance Pay."
 }

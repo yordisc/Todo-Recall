@@ -5,12 +5,13 @@ describe('Open privacy policy on extension install', () => {
         vi.resetModules();
     });
 
-    async function loadBackground({ tabsCreate = vi.fn(async () => {}) } = {}) {
+    async function loadBackground({ tabsCreate = vi.fn(async () => {}), getURL = vi.fn((p) => `chrome-extension://abc/${p}`) } = {}) {
         let onInstalledHandler = null;
         const setupAlarms = vi.fn(async () => {});
 
         globalThis.chrome = {
             runtime: {
+                getURL,
                 onInstalled: {
                     addListener: vi.fn((fn) => {
                         onInstalledHandler = fn;
@@ -40,28 +41,36 @@ describe('Open privacy policy on extension install', () => {
             handleAlarm: vi.fn(),
             handleNotificationButtonClick: vi.fn(),
         }));
+        vi.doMock('../js/model/storage/encrypt/encrypt.js', () => ({
+            isVaultUnlocked: () => false,
+        }));
         vi.doMock('../js/model/storage/encrypt/session.js', () => ({
             isAutoLockAlarm: () => false,
             lockVault: vi.fn(),
             clearAutoLockAlarm: vi.fn(),
+            restoreSessionKey: vi.fn(async () => false),
         }));
 
         const mod = await import('../js/model/background/background.js');
-        return { mod, onInstalledHandler, tabsCreate, setupAlarms };
+        return { mod, onInstalledHandler, tabsCreate, setupAlarms, getURL };
     }
 
-    it('opens the published GitHub Pages privacy policy URL on fresh install', async () => {
-        const { mod, onInstalledHandler, tabsCreate, setupAlarms } = await loadBackground();
+    it('opens the local donate.html page (QR + privacy link) on fresh install', async () => {
+        const { mod, onInstalledHandler, tabsCreate, setupAlarms, getURL } = await loadBackground();
 
-        expect(mod.PRIVACY_POLICY_URL).toBe('https://yordisc.github.io/Todo-Recall/');
+        expect(mod.DONATE_PAGE_PATH).toBe('donate.html');
+        expect(mod.DONATE_PUBLIC_URL).toBe('https://yordisc.github.io/Todo-Recall/donate.html');
+        expect(mod.PRIVACY_POLICY_URL).toBe('https://yordisc.github.io/Todo-Recall/privacy-policy.html');
+
         await onInstalledHandler({ reason: 'install' });
 
+        expect(getURL).toHaveBeenCalledWith('donate.html');
         expect(tabsCreate).toHaveBeenCalledTimes(1);
-        expect(tabsCreate).toHaveBeenCalledWith({ url: 'https://yordisc.github.io/Todo-Recall/' });
+        expect(tabsCreate).toHaveBeenCalledWith({ url: 'chrome-extension://abc/donate.html' });
         expect(setupAlarms).toHaveBeenCalledTimes(1);
     });
 
-    it('does not reopen the privacy policy on updates or reloads', async () => {
+    it('does not reopen the welcome/donation tab on updates or reloads', async () => {
         const { onInstalledHandler, tabsCreate, setupAlarms } = await loadBackground();
 
         await onInstalledHandler({ reason: 'update' });

@@ -33,10 +33,12 @@ const zipPath = join(distDir, zipName);
 // Strict allowlist for store packages (excludes GIFs, icon.py, tests, node_modules, docs)
 const INCLUDE_PATHS = [
     'background.html',
+    'donate.html',
     'css',
     'js',
     'locales',
     'Import me.csv',
+    'src/donate-binance-qr.png',
     'src/icon16.png',
     'src/icon48.png',
     'src/icon128.png',

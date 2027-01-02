@@ -18,6 +18,9 @@ const mainMenu = `
     <div id="addTaskContainer">
         <button id="addTaskBtn" translate="addTaskBtn" translate-title="helpAddTaskBtn" title="Create a new task (Ctrl+N).">+</button>
     </div>
+    <div class="text-center footer-links">
+        <a id="mainDonateLink" class="donate-link" href="./donate.html" target="_blank" rel="noopener noreferrer" translate="donateLabel" translate-title="donateTitle" title="Support ToDo Recall with a voluntary donation via Binance Pay.">Donate (Binance)</a>
+    </div>
 </div>
 `;
 
@@ -144,8 +147,9 @@ const optionsMenu = `
     <div id="buttonsContainer">
         <button id="backoption" translate="backBtn" translate-title="helpBackBtn" title="Go back without saving changes.">Back</button>
     </div>
-    <div class="text-center">
+    <div class="text-center footer-links">
         <a id="helpLink" data-help-link class="help-link" href="https://github.com/yordisc/Todo-Recall/blob/main/help/en.md" target="_blank" rel="noopener noreferrer" translate="helpGuideLabel" translate-title="helpGuideTitle" title="Open the ToDo Recall help guide in your current language.">Help Guide</a>
+        <a id="optionsDonateLink" class="donate-link" href="./donate.html" target="_blank" rel="noopener noreferrer" translate="donateLabel" translate-title="donateTitle" title="Support ToDo Recall with a voluntary donation via Binance Pay.">Donate (Binance)</a>
     </div>
     <div class="text-center">
         <a href="https://www.linkedin.com/in/yordiscujar/" target="_blank" rel="noopener noreferrer"><strong><em>Yordis E. Cujar M.</em></strong></a>

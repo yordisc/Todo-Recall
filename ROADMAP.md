@@ -83,7 +83,8 @@ Plan de acción basado en `plan-todo-recall.md`, separado de `readme.md` / `read
 - [x] Crear tarea desde la pestaña actual con un clic (`quickTabTaskBtn`) y atajo de teclado (`Ctrl+Shift+Y` / `Command+Shift+Y`).
 - [x] Posponer alarma (*snooze* de 10 min) desde la notificación (`notifications.onButtonClicked`).
 
-## Paso 9 · Patrocinios/anuncios propios (v1.1)
-- [ ] Habilitar únicamente el dominio propio en `connect-src` de la CSP.
-- [ ] Espacio “Patrocinado” al pie del menú principal leyendo `ads.json` con `credentials: 'omit'` y `referrerPolicy: 'no-referrer'`.
-- [ ] Interruptor en Opciones para ocultarlos y actualización de política de privacidad + ficha de tienda.
+## Paso 9 · Donaciones voluntarias (sin anuncios)
+- [x] Se descartan anuncios/AdSense para mantener privacidad total y cumplimiento estricto con MV3 (`connect-src 'none'`, sin scripts ni rastreadores).
+- [x] Página local offline `donate.html` (con `css/donate.css`, `js/controller/donate.js` y QR de Binance Pay `src/donate-binance-qr.png` para `yordisc`) y página pública en GitHub Pages (`docs/donate.html` → https://yordisc.github.io/Todo-Recall/donate.html).
+- [x] Apertura automática de `donate.html` (con enlace a política de privacidad y guías) al instalar la extensión (`details.reason === 'install'`).
+- [x] Enlaces localizados en los 7 idiomas en Menú Principal, Opciones, Perfil de Usuario y pantallas de bóveda.

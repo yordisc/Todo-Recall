@@ -183,5 +183,7 @@
     "helpRegisterBtn": "स्थानीय उपयोगकर्ता प्रोफ़ाइल बनाएँ।",
     "helpLoginBtn": "अपने स्थानीय प्रोफ़ाइल में लॉग इन करें।",
     "helpGuideLabel": "सहायता मार्गदर्शिका",
-    "helpGuideTitle": "अपनी वर्तमान भाषा में ToDo Recall सहायता मार्गदर्शिका खोलें।"
+    "helpGuideTitle": "अपनी वर्तमान भाषा में ToDo Recall सहायता मार्गदर्शिका खोलें।",
+    "donateLabel": "दान करें (Binance)",
+    "donateTitle": "Binance Pay के माध्यम से स्वैच्छिक दान देकर ToDo Recall का समर्थन करें।"
 }

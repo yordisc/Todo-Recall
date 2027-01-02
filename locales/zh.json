@@ -183,5 +183,7 @@
     "helpRegisterBtn": "创建本地用户配置文件。",
     "helpLoginBtn": "登录本地用户配置文件。",
     "helpGuideLabel": "帮助指南",
-    "helpGuideTitle": "以当前语言打开 ToDo Recall 帮助指南。"
+    "helpGuideTitle": "以当前语言打开 ToDo Recall 帮助指南。",
+    "donateLabel": "赞助 (Binance)",
+    "donateTitle": "通过 Binance Pay 自愿赞助支持 ToDo Recall。"
 }

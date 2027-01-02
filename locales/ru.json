@@ -183,5 +183,7 @@
     "helpRegisterBtn": "Создать локальный профиль пользователя.",
     "helpLoginBtn": "Войти в локальный профиль пользователя.",
     "helpGuideLabel": "Руководство пользователя",
-    "helpGuideTitle": "Открыть руководство ToDo Recall на текущем языке."
+    "helpGuideTitle": "Открыть руководство ToDo Recall на текущем языке.",
+    "donateLabel": "Поддержать (Binance)",
+    "donateTitle": "Поддержите разработку ToDo Recall добровольным пожертвованием через Binance Pay."
 }
