@@ -239,6 +239,9 @@ describe('Step 1 · Critical fixes', () => {
                 handleAlarm: vi.fn(),
                 handleNotificationButtonClick: vi.fn(),
             }));
+            vi.doMock('../js/model/storage/encrypt/encrypt.js', () => ({
+                isVaultUnlocked: () => true,
+            }));
 
             await import('../js/model/background/background.js');
             expect(mock.storageListeners).toHaveLength(1);

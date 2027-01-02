@@ -97,6 +97,9 @@ export default class StorageTask {
             this.tasks = this.validateArray(tasks).map(taskData => new TaskData(taskData));
             return this.tasks || [];
         } catch (e) {
+            if (e?.message && e.message.includes('Vault is locked')) {
+                return [];
+            }
             console.error('Error fetching tasks:', e);
             return [];
         }

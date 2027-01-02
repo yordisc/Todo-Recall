@@ -250,6 +250,10 @@ export async function handleNotificationButtonClick(notificationId, buttonIndex)
     return true;
 }
 
+function isVaultLockedError(error) {
+    return Boolean(error?.message && error.message.includes('Vault is locked'));
+}
+
 export async function handleAlarm(alarm) {
     try {
         const unlocked = isVaultUnlocked() || await restoreSessionKey();
@@ -290,6 +294,9 @@ export async function handleAlarm(alarm) {
             await removeAlarmSchedule(task.id);
         }
     } catch (error) {
+        if (isVaultLockedError(error)) {
+            return;
+        }
         console.error('Error handling alarm:', error);
     }
 }
@@ -324,12 +331,18 @@ export async function setupAlarms() {
 
         await saveAlarmMeta(meta);
     } catch (error) {
+        if (isVaultLockedError(error)) {
+            return;
+        }
         console.error('Error setting up alarms:', error);
     }
 }
 
 export async function removeOldAlarms(currentUserId, prefetchedTasks = null) {
     try {
+        if (!prefetchedTasks && !isVaultUnlocked() && !(await restoreSessionKey())) {
+            return;
+        }
         const ext = getBrowser();
         const alarms = await ext.alarms.getAll();
         const tasks = prefetchedTasks || await taskManager.fetchTasks();
@@ -355,6 +368,9 @@ export async function removeOldAlarms(currentUserId, prefetchedTasks = null) {
             await saveAlarmMeta(meta);
         }
     } catch (error) {
+        if (isVaultLockedError(error)) {
+            return;
+        }
         console.error('Error removing old alarms:', error);
     }
 }
