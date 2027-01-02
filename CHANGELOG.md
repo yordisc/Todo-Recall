@@ -3,6 +3,27 @@
 Todos los cambios relevantes de **ToDo Recall** se documentan en este archivo.  
 El plan de trabajo paso a paso se mantiene por separado en [ROADMAP.md](ROADMAP.md).
 
+## [1.0.4] — 2027-01-02
+
+Correcciones de bóveda bloqueada en segundo plano y donativos voluntarios vía QR de Binance Pay (sin anuncios).
+
+### Corregido
+- **Protección contra lecturas cifradas con bóveda bloqueada (`9dcd1f0`):**
+  - `js/model/background/background.js`: `storage.onChanged` comprueba `isVaultUnlocked() || await restoreSessionKey()` antes de procesar `changes.users` o `changes.tasks` y captura carreras `Vault is locked` sin generar rechazos no manejados.
+  - `js/model/background/alarm.js`: `removeOldAlarms` retorna temprano si no hay tareas precargadas y la bóveda está bloqueada; `handleAlarm`, `setupAlarms` y `removeOldAlarms` ignoran carreras `Vault is locked`.
+  - `js/model/storage/storagetask.js`: `fetchTasks()` devuelve `[]` silenciosamente ante errores `Vault is locked` sin ensuciar la consola, manteniendo intacto el bloqueo *fail-closed* de `StorageWrapper`.
+
+### Añadido y mejorado
+- **Donativos voluntarios con QR de Binance Pay (`c6dee60`, sin anuncios ni rastreadores):**
+  - Descartado por completo el plan de anuncios/AdSense; la CSP mantiene `connect-src 'none'`.
+  - Página local offline `donate.html` (`css/donate.css`, `js/controller/donate.js` y `src/donate-binance-qr.png` para **`yordisc`**) con botón para copiar el usuario, Política de Privacidad y guías `help/`.
+  - Página pública en GitHub Pages: https://yordisc.github.io/Todo-Recall/donate.html (`docs/donate.html` + `docs/assets/donate-binance-qr.png`).
+  - `runtime.onInstalled` (`reason === 'install'`) abre automáticamente la página local `donate.html` con el QR, enlace a privacidad y ayuda.
+  - Enlaces localizados en los 7 idiomas (`donateLabel`, `donateTitle`) en **Menú Principal**, **Opciones**, **Perfil de Usuario** y pantallas de bóveda.
+- **Empaquetado y pruebas:** `scripts/build-zip.mjs` empaqueta `70` archivos verificados (incluyendo `donate.html` y `src/donate-binance-qr.png`). Nuevas suites `tests/step14-vault-locked-background.test.js` y `tests/step15-binance-donations.test.js` (**75/75 pruebas en verde**).
+
+---
+
 ## [1.0.3] — 2027-01-01
 
 Correcciones de arranque limpio, tareas iniciales automáticas y apertura de política de privacidad al instalar.
